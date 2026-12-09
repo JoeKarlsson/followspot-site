@@ -13,7 +13,8 @@
 		"preview": "astro preview",
 		"test": "node --test test/*.test.mjs",
 		"e2e": "playwright test",
-		"card": "node scripts/render-card.mjs"
+		"card": "node scripts/render-card.mjs",
+		"check-links": "node scripts/check-links.mjs"
 	},
 	"dependencies": {
 		"astro": "7.4.14"
