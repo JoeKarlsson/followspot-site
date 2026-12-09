@@ -2,6 +2,11 @@
 
 Joe's verdicts on the Followspot site, newest first. These outrank DESIGN.md.
 
+## 2026-12-09: landing page, round 2
+
+- **Picked G:** A and B merged, dark from top to bottom. Literata on the app's black, "follows" under a yellow highlighter, the HTML prompter demo with what Whisper heard under it, a "Local only, and open source" section with the "Your computer" diagram, two margin-note features, the comparison table, install, and the shot-list footer.
+- H (paper below the demo) was not picked.
+
 ## 2026-12-09: landing page, round 1 (six directions)
 
 - **Liked A and B most.** A's dark, teleprompter-like look is the brand: it looks like Followspot itself. Keep the headline "The teleprompter that follows your voice".
