@@ -2,6 +2,14 @@
 
 Joe's verdicts on the Followspot site, newest first. These outrank DESIGN.md.
 
+## 2026-12-09: review of the built page
+
+- **Domain is `followspot.joekarlsson.com`.** Add a short FAQ. A real clip of Joe using the app is welcome; Joe records it.
+- **The page is too wordy and text heavy.** "Local only, and open source" and the install section ("Take the stage") especially. Show how it works with visuals and short descriptions, not paragraphs.
+- **No checksum or attestation on the page.** No one has that on a landing page and no one cares.
+- **The demo autoplays when the page loads and loops.** No paused start, no "Play" to restart it. Make it the featured, easy-to-read part of the page.
+- **Download in the header downloads the DMG directly**, not a jump to the install section.
+
 ## 2026-12-09: landing page, round 2
 
 - **Picked G:** A and B merged, dark from top to bottom. Literata on the app's black, "follows" under a yellow highlighter, the HTML prompter demo with what Whisper heard under it, a "Local only, and open source" section with the "Your computer" diagram, two margin-note features, the comparison table, install, and the shot-list footer.
