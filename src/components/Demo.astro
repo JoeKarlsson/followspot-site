@@ -129,7 +129,8 @@ import { PARAGRAPHS } from '../lib/demo-plan.mjs';
 	toggle.addEventListener('click', () => (running ? pause() : play()));
 	new ResizeObserver(render).observe(prompter);
 	reset();
+	document.fonts.ready.then(render);
 	// Plays on its own, except for people who asked their system for less motion
 	if (matchMedia('(prefers-reduced-motion: reduce)').matches) pause();
-	else document.fonts.ready.then(play);
+	else play();
 </script>
