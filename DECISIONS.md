@@ -2,6 +2,12 @@
 
 Joe's verdicts on the Followspot site, newest first. These outrank DESIGN.md.
 
+## 2026-12-09: launch
+
+- **Go live** at followspot.joekarlsson.com.
+- **Add Plausible analytics** to the site. The page's "No analytics" promise was about the app, so it now says "No telemetry", and the footer says the site counts visits with Plausible.
+- **Get it into Google, Bing and the rest,** and run the whole new-site launch checklist.
+
 ## 2026-12-09: review of the visual revision
 
 - **Still over-explained.** Lines like "Every word that matches the script near your place moves the highlight" repeat what the demo already shows. Cut text that restates the picture.
