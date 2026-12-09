@@ -2,6 +2,14 @@
 
 Joe's verdicts on the Followspot site, newest first. These outrank DESIGN.md.
 
+## 2026-12-09: review of the visual revision
+
+- **Still over-explained.** Lines like "Every word that matches the script near your place moves the highlight" repeat what the demo already shows. Cut text that restates the picture.
+- **Missing information.** The page leaves out what the app actually does, such as the camera self-view behind the script (mirrored with Mirror). Cover the real features, briefly.
+- Joe doesn't love it yet.
+- **"Won't open?" is out.** Joe couldn't tell what it was or that it did anything.
+- **Every link that leaves the page (GitHub, the blog, whisper.cpp) opens in a new tab.**
+
 ## 2026-12-09: review of the built page
 
 - **Domain is `followspot.joekarlsson.com`.** Add a short FAQ. A real clip of Joe using the app is welcome; Joe records it.
