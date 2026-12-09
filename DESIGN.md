@@ -64,7 +64,8 @@ Two three-column grids: the "How it works" steps (icon and a title, no caption) 
 
 - **820px and below** (`global.css`, `Demo.astro`): the nav keeps only Download; header and `.wrap` padding drop to 20px; the hero's padding drops to 24px and its gaps to 20px so the demo's first line shows on a 390x844 screen; the steps and the feature pictures stack to one column, the step arrows turn to ↓ above each step; the footer goes to two columns; the demo readout reserves `calc(5lh + 34px)` (three lines heard plus two of note; `calc(2lh + 38px)` on desktop) so the frame and Pause never move while it plays (tested at 320px in `e2e/site.spec.ts`).
 - **360px and below:** the wordmark drops to 18px and its icon to 24px so the header fits, with 8px of vertical padding so it stays a 44px tap target.
-- **320 and 390px:** no sideways scroll (tested). The comparison table scrolls inside its own focusable region.
+- **320 and 390px:** no sideways scroll (tested). The comparison table scrolls inside its own focusable region. Its row labels stay pinned on the left while it scrolls.
+- **Windows High Contrast:** the demo's current word uses the system `Highlight` colors and read words `GrayText`, so the highlight survives forced colors (`src/components/Demo.astro`).
 - **2560px:** the column stays 1120px, centered on black (tested for sideways scroll).
 - **Touch:** buttons are 48px tall, Pause included; the wordmark has 6px of vertical padding; footer links are at least 44px wide and get 10px top and bottom padding on phones. No `(hover: hover)` rules: hover only changes colors.
 

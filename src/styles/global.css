@@ -69,7 +69,7 @@ h3 { font: 800 1.375rem/1.25 Literata, Georgia, serif; margin: 0; }
 .steps li { display: grid; gap: 6px; justify-items: start; position: relative; }
 .steps svg { width: 56px; height: 56px; color: var(--ink); margin-bottom: 8px; }
 .steps b { font-size: 1.25rem; font-weight: 800; }
-.steps li + li::before { content: '→'; position: absolute; left: -28px; width: 28px; text-align: center; top: 14px; color: var(--now); font-size: 1.5rem; }
+.steps li + li::before { content: '→'; content: '→' / ''; position: absolute; left: -28px; width: 28px; text-align: center; top: 14px; color: var(--now); font-size: 1.5rem; }
 .fill-now { fill: var(--now); }
 .stroke-now-ink { stroke: var(--now-ink); }
 .stroke-said { stroke: var(--said); }
@@ -78,7 +78,7 @@ h3 { font: 800 1.375rem/1.25 Literata, Georgia, serif; margin: 0; }
 /* Features: a small picture of each, drawn in the prompter's own look */
 .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
 .cards p { margin: 8px 0 0; color: var(--muted); font-size: 1.0625rem; }
-.art { height: 128px; background: #000; border-radius: 8px; margin-bottom: 20px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; font: 600 1.375rem/1.2 var(--prompter-font); }
+.art { min-block-size: 128px; background: #000; border-radius: 8px; margin-bottom: 20px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; font: 600 1.375rem/1.2 var(--prompter-font); }
 .art mark { background: var(--now); color: var(--now-ink); padding: 0 0.15em; border-radius: 3px; }
 .art.mirror span { transform: scaleX(-1); }
 .art.md { align-items: flex-start; padding-inline: 24px; font: 1.0625rem/1.4 ui-monospace, 'SF Mono', Menlo, monospace; } /* design-ok: a picture of a Markdown file in an editor */
@@ -110,7 +110,7 @@ kbd { font: 600 1rem var(--prompter-font); background: var(--wing); border: 1.5p
 table { width: 100%; border-collapse: collapse; font-size: 1.0625rem; }
 th, td { text-align: left; padding: 14px 18px 14px 0; vertical-align: top; }
 thead th { font-weight: 800; border-bottom: 2px solid var(--ink); }
-tbody th { font-weight: 400; font-style: italic; color: var(--said); }
+tbody th { font-weight: 400; font-style: italic; color: var(--said); position: sticky; inset-inline-start: 0; background: var(--stage); }
 tbody tr + tr { border-top: 1px solid var(--rule); }
 td.us { font-weight: 600; }
 .tablewrap { overflow-x: auto; }
@@ -136,7 +136,7 @@ footer .privacy { margin-top: 10px; color: var(--said); }
 	.hero { padding-block: 24px; }
 	.lede, .actions { margin-top: 20px; }
 	.steps, .cards { grid-template-columns: 1fr; }
-	.steps li + li::before { content: '↓'; position: static; margin-bottom: 4px; }
+	.steps li + li::before { content: '↓'; content: '↓' / ''; position: static; margin-bottom: 4px; }
 	footer .cols { grid-template-columns: 1fr 1fr; }
 	footer li a { padding-block: 10px; }
 	.wrap { padding-inline: 20px; }

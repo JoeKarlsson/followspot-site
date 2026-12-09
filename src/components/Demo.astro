@@ -48,6 +48,12 @@ import { PARAGRAPHS } from '../lib/demo-plan.mjs';
 	.readout .why { margin-top: 6px; }
 	.readout p:has(.heard:empty) { visibility: hidden; }
 	.label { font-weight: 800; margin-right: 6px; }
+	/* High Contrast drops backgrounds, and the highlight is the whole point of the demo */
+	@media (forced-colors: active) {
+		.script :global(.w.now) { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+		.script :global(.w.read) { forced-color-adjust: none; color: GrayText; }
+		.line { forced-color-adjust: none; background: CanvasText; }
+	}
 	.heard { font-style: italic; color: var(--muted); }
 	.heard :global(.hit) { color: var(--now); font-weight: 700; font-style: normal; }
 	.under { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 14px; }
