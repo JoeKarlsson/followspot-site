@@ -28,19 +28,21 @@
 	--prompter-font: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--stage); color: var(--ink); font: 19px/1.6 Literata, Georgia, serif; }
+body { margin: 0; background: var(--stage); color: var(--ink); font: 1.1875rem/1.6 Literata, Georgia, serif; font-size-adjust: from-font; }
 a { color: inherit; text-underline-offset: 3px; }
 a:hover { background: var(--now); color: var(--now-ink); }
 :focus-visible { outline: 2px solid var(--now); outline-offset: 3px; }
 .wrap { max-width: 1120px; margin: 0 auto; padding-inline: 32px; }
+.skip { position: absolute; left: 12px; top: -60px; background: var(--now); color: var(--now-ink); padding: 10px 14px; border-radius: 6px; z-index: 10; }
+.skip:focus { top: 12px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 header { display: flex; align-items: center; justify-content: space-between; padding: 20px 32px; max-width: 1120px; margin: 0 auto; gap: 16px; }
-.mark { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; font-size: 22px; }
+.mark { padding-block: 6px; display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; font-size: 1.375rem; }
 .mark img { width: 30px; height: 30px; }
-nav { display: flex; gap: 26px; align-items: center; font-size: 17px; }
+nav { display: flex; gap: 26px; align-items: center; font-size: 1.0625rem; }
 nav a { text-decoration: none; padding-block: 10px; }
-.btn { display: inline-block; background: var(--now); color: var(--now-ink); text-decoration: none; padding: 12px 20px; border-radius: 6px; border: 0; font: 600 17px Literata, Georgia, serif; cursor: pointer; }
+.btn { display: inline-block; background: var(--now); color: var(--now-ink); text-decoration: none; padding: 12px 20px; border-radius: 6px; border: 0; font: 600 1.0625rem Literata, Georgia, serif; cursor: pointer; }
 .btn:hover { background: var(--now-hover); color: var(--now-ink); }
 .btn.quiet { background: transparent; color: var(--ink); outline: 1.5px solid var(--said); outline-offset: -1.5px; }
 .btn.quiet:hover { background: var(--wing); color: var(--ink); }
@@ -48,56 +50,60 @@ nav a { text-decoration: none; padding-block: 10px; }
 
 /* Hero: the headline is set like a line on the prompter, already read up to "follows" */
 .hero { padding-block: 104px 56px; }
-h1 { font: 800 clamp(36px, 8vw, 112px)/1.08 Literata, Georgia, serif; margin: 0; max-width: 13ch; overflow-wrap: break-word; }
+h1 { font: 800 clamp(2.25rem, 1rem + 6vw, 5.5rem)/1.08 Literata, Georgia, serif; margin: 0; max-width: 13ch; overflow-wrap: break-word; }
 h1 .said { color: var(--said); }
 h1 mark { display: inline-block; background: var(--now); color: var(--now-ink); padding: 0 0.08em 0.02em; line-height: 0.92; border-radius: 0.04em; }
-.lede { font-size: 22px; max-width: 34em; margin: 36px 0 0; }
+.lede { font-size: 1.375rem; max-width: 34em; margin: 36px 0 0; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 32px; }
-.actions small { font-size: 16px; color: var(--muted); }
+.actions small { font-size: 1rem; color: var(--muted); }
 
 section.reading { padding-block: 112px 0; }
-h2 { font: 800 clamp(34px, 4.6vw, 60px)/1.1 Literata, Georgia, serif; margin: 0 0 32px; max-width: 18ch; }
+h2 { font: 800 clamp(2.125rem, 1.2rem + 2.6vw, 3.75rem)/1.1 Literata, Georgia, serif; margin: 0 0 32px; max-width: 18ch; }
 
 .local { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: start; }
 .local p { margin: 0 0 18px; }
 .local strong { font-weight: 800; }
 /* The one diagram: a boundary drawn around your computer, with everything inside it */
 .boundary { border: 2px solid var(--now); border-radius: 12px; padding: 22px 24px 18px; position: relative; margin-top: 8px; }
-.boundary .name { position: absolute; top: -0.85em; left: 18px; background: var(--stage); padding: 0 8px; font-weight: 800; font-size: 17px; }
+.boundary .name { position: absolute; top: -0.85em; left: 18px; background: var(--stage); padding: 0 8px; font-weight: 800; font-size: 1.0625rem; }
 .boundary ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .boundary li { padding: 8px 0; }
 .boundary li + li::before { content: '↓'; display: block; color: var(--said); line-height: 1; margin: -6px 0 6px; }
 .boundary li b { font-weight: 800; }
-.outside { margin-top: 18px; color: var(--said); font-size: 17px; }
+.outside { margin-top: 18px; color: var(--said); font-size: 1.0625rem; }
 
 /* Features as script lines with the stage direction in the margin, in the app's own cue style */
 .beats { display: grid; grid-template-columns: 190px minmax(0, 1fr); column-gap: 40px; max-width: 900px; }
-.beats .dir { text-align: right; font-style: italic; color: var(--cue); font-size: 16px; padding-top: 0.3em; margin: 0; }
+.beats .dir { text-align: right; font-style: italic; color: var(--cue); font-size: 1rem; padding-top: 0.3em; margin: 0; }
 .beats p.say { margin: 0 0 28px; }
 .beats strong { font-weight: 800; }
 
-table { width: 100%; border-collapse: collapse; font-size: 17px; }
+table { width: 100%; border-collapse: collapse; font-size: 1.0625rem; }
 th, td { text-align: left; padding: 14px 18px 14px 0; vertical-align: top; }
 thead th { font-weight: 800; border-bottom: 2px solid var(--ink); }
 tbody th { font-weight: 400; font-style: italic; color: var(--said); }
 tbody tr + tr { border-top: 1px solid var(--rule); }
 td.us { font-weight: 600; }
-.missing { border: 1.5px dashed var(--said); color: var(--said); padding: 0 6px; border-radius: 3px; font-size: 15px; }
+.missing { border: 1.5px dashed var(--said); color: var(--said); padding: 0 6px; border-radius: 3px; font-size: 0.9375rem; }
 .tablewrap { overflow-x: auto; }
-.note { font-size: 15px; color: var(--said); margin-top: 14px; }
+.note { font-size: 0.9375rem; color: var(--said); margin-top: 14px; }
 
 .install { padding-bottom: 120px; }
-.install p { margin: 28px 0 0; }
-pre { background: var(--wing); color: var(--ink); padding: 18px 20px; border-radius: 8px; font: 15px/1.6 ui-monospace, 'SF Mono', Menlo, monospace; overflow-x: auto; margin: 20px 0 28px; }
+.install p { margin: 28px 0 0; max-width: 40em; }
+code { font: 0.9em ui-monospace, 'SF Mono', Menlo, monospace; background: var(--wing); padding: 0.1em 0.35em; border-radius: 4px; }
+pre code { background: none; padding: 0; font-size: inherit; }
+code.hash { overflow-wrap: anywhere; }
+.install p.small { font-size: 1rem; color: var(--muted); margin-top: 14px; }
+pre { background: var(--wing); color: var(--ink); padding: 18px 20px; border-radius: 8px; font: 0.9375rem/1.6 ui-monospace, 'SF Mono', Menlo, monospace; overflow-x: auto; margin: 20px 0 28px; }
 
 /* Footer: what comes after a script's second rule, ignored by the prompter, kept for the crew */
 footer { padding-bottom: 64px; }
 footer hr { border: 0; border-top: 2px solid var(--ink); margin: 0 0 8px; }
-footer .rule-note { font-style: italic; color: var(--said); font-size: 16px; margin: 0 0 28px; }
-footer .cols { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 24px; font-size: 16px; }
-footer h2 { font-size: 16px; font-weight: 800; margin: 0 0 4px; }
+footer .rule-note { font-style: italic; color: var(--said); font-size: 1rem; margin: 0 0 28px; }
+footer .cols { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 24px; font-size: 1rem; }
+footer h2 { font-size: 1rem; font-weight: 800; margin: 0 0 4px; }
 footer ul { list-style: none; margin: 0; padding: 0; }
-footer li a { display: inline-block; padding-block: 8px; }
+footer li a { display: inline-block; padding-block: 8px; min-width: 44px; }
 footer p { margin: 0; }
 
 @media (max-width: 820px) {
@@ -113,6 +119,6 @@ footer p { margin: 0; }
 	.wrap { padding-inline: 20px; }
 }
 @media (max-width: 360px) {
-	.mark { font-size: 18px; }
+	.mark { font-size: 1.125rem; }
 	.mark img { width: 24px; height: 24px; }
 }

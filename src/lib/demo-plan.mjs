@@ -4,7 +4,7 @@
 export const PARAGRAPHS = [
 	{ cue: '[Press Play. A pretend reader takes it from here.]' },
 	{ text: "Hi, I'm your script. Read me out loud and the yellow word follows your voice, one word at a time." },
-	{ text: 'Skip a line, flub a word, or ad-lib a little. I match the words around your place and catch up.' },
+	{ text: 'Skip ahead, flub a word, or ad-lib a little. I match the words around your place and catch up.' },
 	{ cue: '[Takes a sip of coffee]' },
 	{ text: "Stop talking and I stop too. There's no scroll speed to set." },
 	{ text: 'Everything you say goes to a Whisper model on this computer and nowhere else. No account, no cloud.' },

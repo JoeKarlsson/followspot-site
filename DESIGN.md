@@ -31,19 +31,20 @@ It is not a SaaS landing page: no gradients, glows, feature cards, icon tiles, l
 
 | Role | Font | Size | Weight | Line height | Source |
 | --- | --- | --- | --- | --- | --- |
-| Body | Literata | 19px | 400 | 1.6 | `src/styles/global.css` `body` |
-| H1 | Literata | `clamp(36px, 8vw, 112px)` | 800 | 1.08 | `h1` |
-| H2 | Literata | `clamp(34px, 4.6vw, 60px)` | 800 | 1.1 | `h2` |
-| Lede | Literata | 22px | 400 | 1.6 | `.lede` |
-| Buttons | Literata | 17px | 600 | | `.btn` |
+| Body | Literata | 1.1875rem (19px) | 400 | 1.6 | `src/styles/global.css` `body` |
+| H1 | Literata | `clamp(2.25rem, 1rem + 6vw, 5.5rem)` | 800 | 1.08 | `h1` |
+| H2 | Literata | `clamp(2.125rem, 1.2rem + 2.6vw, 3.75rem)` | 800 | 1.1 | `h2` |
+| Lede | Literata | 1.375rem | 400 | 1.6 | `.lede` |
+| Buttons | Literata | 1.0625rem | 600 | | `.btn` |
 | Margin directions | Literata italic | 16px | 400 | | `.beats .dir` |
 | Footer headings | Literata | 16px | 800 | | `footer h2` |
 | Demo script | system stack (SF Pro on a Mac) | `clamp(22px, 3.1vw, 40px)` | 600 | 1.35 | `src/components/Demo.astro` `.script` |
 | Demo cues | system stack, italic | 0.42em of the script | 400 | | `.script .cue` |
 | Demo HUD | system stack | 13px | 400 | 1.4 | `.hud` |
-| Code | `ui-monospace, 'SF Mono', Menlo` | 15px | 400 | 1.6 | `pre` |
+| Code block | `ui-monospace, 'SF Mono', Menlo` | 0.9375rem | 400 | 1.6 | `pre` |
+| Inline code (commands, the SHA-256) | same | 0.9em, on `--wing` | 400 | | `code`; the hash wraps anywhere (`code.hash`) |
 
-Literata is self-hosted as two latin-subset variable files, `public/fonts/literata-latin.woff2` (weights 400 to 800) and `literata-italic-latin.woff2` (400), `font-display: swap`, the roman one preloaded (`Base.astro`).
+Every font size is in rem, so a reader's browser text size applies; `body` sets `font-size-adjust: from-font` so Georgia matches Literata's x-height while the font swaps in. Literata is self-hosted as two latin-subset variable files, `public/fonts/literata-latin.woff2` (weights 400 to 800) and `literata-italic-latin.woff2` (400), `font-display: swap`, the roman one preloaded (`Base.astro`).
 
 ## 4. Layout
 
@@ -55,7 +56,7 @@ One column, `max-width: 1120px`, 32px side padding (`.wrap`). Sections are separ
 - **360px and below:** the wordmark drops to 18px and its icon to 24px so the header fits.
 - **320 and 390px:** no sideways scroll (tested in `e2e/site.spec.ts`). The comparison table scrolls inside its own focusable region.
 - **2560px:** the column stays 1120px, centered on black (tested for sideways scroll).
-- **Touch:** buttons are 48px tall; footer links get 10px top and bottom padding on phones. No `(hover: hover)` rules: hover only changes colors.
+- **Touch:** buttons are 48px tall; the wordmark has 6px of vertical padding; footer links are at least 44px wide and get 10px top and bottom padding on phones. No `(hover: hover)` rules: hover only changes colors.
 
 ## 6. Shapes and depth
 
@@ -80,6 +81,10 @@ No shadows anywhere.
 | Primary (Download, Play) | `--now` fill, `--now-ink` 600 text | `--now-hover` | not styled | 2px `--now` ring, 3px offset | not used |
 | Quiet (Watch it follow a reader, Start over) | transparent, `--ink` text, 1.5px `--said` outline | `--wing` fill | not styled | 2px `--now` ring, 3px offset | not used |
 
+### Skip link (`.skip`)
+
+Hidden above the page until focused, then a yellow chip at the top left that jumps to `#main`.
+
 ### Links
 
 Inherit the text color, underlined, 3px offset; hover fills them with `--now` and `--now-ink` text, like a highlighter (`a:hover`).
@@ -92,6 +97,8 @@ Inherit the text color, underlined, 3px offset; hover fills them with `--now` an
 | Playing | "Pause" | green dot, "Listening", or "Listening, quiet" during the pause | "Whisper heard (matches in yellow):" the last nine words, then the step's note |
 | Paused | "Play" | grey dot, "Paused" | as it was |
 | Done | "Play again" | grey dot, "Done" | the last words heard |
+
+The Play button keeps `min-width: 9ch` so Play, Pause and Play again are one width and Start over never moves. The "scripted replay" caption sits beside the controls (under them on phones), above the readout.
 
 Screen readers get each note once through a visually hidden `aria-live` region, not every word.
 

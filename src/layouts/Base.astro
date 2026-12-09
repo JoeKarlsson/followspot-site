@@ -4,8 +4,9 @@ import '../styles/global.css';
 interface Props {
 	title: string;
 	description: string;
+	release: { version: string; dmgUrl: string };
 }
-const { title, description } = Astro.props;
+const { title, description, release } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const image = new URL('/og.png', Astro.site).href;
 
@@ -20,6 +21,7 @@ const CSP = [
 	"base-uri 'none'",
 	"form-action 'none'",
 	"object-src 'none'",
+	"require-trusted-types-for 'script'",
 ].join('; ');
 
 const structuredData = {
@@ -29,10 +31,10 @@ const structuredData = {
 	description,
 	applicationCategory: 'MultimediaApplication',
 	operatingSystem: 'macOS 14 or later (Apple silicon), Linux and macOS through a browser',
-	softwareVersion: '0.2.0',
+	softwareVersion: release.version,
 	license: 'https://opensource.org/license/mit',
 	offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-	downloadUrl: 'https://github.com/JoeKarlsson/followspot/releases/latest',
+	downloadUrl: release.dmgUrl,
 	author: { '@type': 'Person', name: 'Joe Karlsson', url: 'https://www.joekarlsson.com/' },
 };
 ---

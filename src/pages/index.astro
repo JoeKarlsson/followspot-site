@@ -1,15 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
 import Demo from '../components/Demo.astro';
+import { latestRelease } from '../lib/release.mjs';
 
 const repo = 'https://github.com/JoeKarlsson/followspot';
-const download = `${repo}/releases/latest`;
+const release = await latestRelease();
 ---
 
 <Base
+	release={release}
 	title="Followspot: the teleprompter that follows your voice"
 	description="Read your script out loud and the highlight follows you, word by word. Followspot runs a Whisper model on your own computer, and it's free and open source."
 >
+	<a class="skip" href="#main">Skip to content</a>
 	<header>
 		<a class="mark" href="/"><img src="/favicon-32.png" alt="" width="30" height="30" />Followspot</a>
 		<nav aria-label="Main">
@@ -20,14 +23,14 @@ const download = `${repo}/releases/latest`;
 		</nav>
 	</header>
 
-	<main>
+	<main id="main">
 		<section class="hero wrap">
 			<h1><span class="said">The teleprompter that</span> <mark>follows</mark> your voice</h1>
 			<p class="lede">Read your script out loud and the highlight follows you, word by word. It runs entirely on your own computer, and it's free and open source.</p>
 			<div class="actions">
-				<a class="btn" href={download}>Download for Mac</a>
+				<a class="btn" href={release.dmgUrl}>Download now</a>
 				<a class="btn quiet" href="#demo" data-watch>Watch it follow a reader</a>
-				<small>Version 0.2.0, Apple silicon, macOS 14 or later. Also runs in any browser.</small>
+				<small>Version {release.version} for Mac, {release.dmgMB} MB, Apple silicon, macOS 14 or later. Also runs in any browser.</small>
 			</div>
 		</section>
 
@@ -37,7 +40,7 @@ const download = `${repo}/releases/latest`;
 			<h2>Local only, and open source</h2>
 			<div class="local">
 				<div>
-					<p><strong>Your voice never leaves your computer.</strong> The page sends audio to a whisper.cpp server bound to 127.0.0.1, and that's the only place it goes. There's no account, no cloud speech service, and it works on a plane.</p>
+					<p><strong>Your voice never leaves your computer.</strong> The page sends audio to a whisper.cpp server bound to 127.0.0.1, and that's the only place it goes. There's no account, no cloud speech service, no analytics and no telemetry, in the app or on this site. Once the model is downloaded, it works on a plane.</p>
 					<p><strong>Every line is open.</strong> Followspot is MIT licensed, so you can read exactly what happens to your microphone, change it, and ship your own.</p>
 					<p><strong>You pick the model.</strong> base.en is 142 MB and fine for clear speech on a laptop. large-v3-turbo is 1.6 GB and catches names and mumbling on a fast Mac.</p>
 				</div>
@@ -50,7 +53,7 @@ const download = `${repo}/releases/latest`;
 							<li><b>The script.</b> Matches those words around your place and moves the highlight.</li>
 						</ol>
 					</div>
-					<p class="outside">The internet: not used.</p>
+					<p class="outside">Outside it, only two things, and neither carries your voice or your scripts: the one-time model download from Hugging Face, and the Mac app's daily check of GitHub for a new version, which you can turn off in Settings.</p>
 				</div>
 			</div>
 		</section>
@@ -84,9 +87,12 @@ const download = `${repo}/releases/latest`;
 
 		<section class="reading wrap install" id="install">
 			<h2>Take the stage</h2>
-			<a class="btn" href={download}>Download for Mac</a>
-			<p>Or run it in any browser on macOS or Linux:</p>
-			<pre tabindex="0" aria-label="Commands to install and run Followspot from source"><code>brew install whisper-cpp
+			<a class="btn" href={release.dmgUrl}>Download now</a>
+			<p class="small">Version {release.version}, {release.dmgMB} MB disk image for Apple silicon Macs on macOS 14 or later. <a href={release.url}>Release notes</a></p>
+			<p><strong>The first time you open it,</strong> macOS will refuse, because the app isn't signed with an Apple Developer ID. Go to System Settings, then Privacy &amp; Security, and click Open Anyway. You only do this once per version. If you'd rather use Terminal: <code>xattr -dr com.apple.quarantine /Applications/Followspot.app</code></p>
+			<p><strong>To check it's the real file,</strong> compare its SHA-256, <code class="hash">{release.sha256}</code>, or confirm it was built by this project's release workflow with <code>gh attestation verify {release.dmgName} -R JoeKarlsson/followspot</code></p>
+			<p><strong>On an Intel Mac or Linux?</strong> Run it in any browser instead:</p>
+			<pre tabindex="0" role="region" aria-label="Commands to install and run Followspot from source"><code>brew install whisper-cpp
 git clone https://github.com/JoeKarlsson/followspot.git && cd followspot
 ./followspot download small.en
 ./followspot examples/sample.md</code></pre>
@@ -99,7 +105,7 @@ git clone https://github.com/JoeKarlsson/followspot.git && cd followspot
 		<div class="cols">
 			<div><h2>Followspot</h2><p>Made by <a href="https://www.joekarlsson.com/">Joe Karlsson</a> on top of <a href="https://github.com/ggml-org/whisper.cpp">whisper.cpp</a>.</p></div>
 			<div><h2>Get it</h2><ul><li><a href={`${repo}/releases`}>Releases</a></li><li><a href={`${repo}/blob/main/CHANGELOG.md`}>Changelog</a></li></ul></div>
-			<div><h2>Project</h2><ul><li><a href={repo}>Source</a></li><li><a href="https://www.joekarlsson.com/blog/followspot-local-whisper-teleprompter/">Why I built it</a></li><li><a href={`${repo}/blob/main/CONTRIBUTING.md`}>Contributing</a></li><li><a href={`${repo}/blob/main/SECURITY.md`}>Security</a></li></ul></div>
+			<div><h2>Project</h2><ul><li><a href={repo}>Source</a></li><li><a href="https://www.joekarlsson.com/blog/followspot-local-whisper-teleprompter/">Why I built it</a></li><li><a href={`${repo}/issues`}>Report a bug</a></li><li><a href={`${repo}/blob/main/CONTRIBUTING.md`}>Contributing</a></li><li><a href={`${repo}/blob/main/SECURITY.md`}>Security</a></li></ul></div>
 			<div><h2>License</h2><ul><li><a href={`${repo}/blob/main/LICENSE`}>MIT</a></li></ul></div>
 		</div>
 	</footer>

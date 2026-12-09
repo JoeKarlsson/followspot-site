@@ -45,8 +45,11 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      # Reads the latest Followspot release for the download link; the token avoids the anonymous rate limit
       - name: Build
         run: npm run build
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
       - name: Browser and accessibility tests (desktop, Pixel, iPhone)
         run: npm run e2e
