@@ -68,6 +68,17 @@ test('the sitemap lists exactly the indexed pages, and robots.txt points at it',
 	expect(await (await request.get('/robots.txt')).text()).toContain('Sitemap: https://followspot.joekarlsson.com/sitemap.xml');
 });
 
+test('opening an FAQ question sends one FAQ Open event naming it', async ({ page }) => {
+	// Seen as a person, not a bot, with Plausible stubbed so nothing leaves the machine and the queue stays readable
+	await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
+	await page.route('https://plausible.joekarlsson.io/**', (route) => route.fulfill({ contentType: 'text/javascript', body: '' }));
+	await page.goto('/');
+	await page.getByText('Does it need the internet?').click();
+	await page.getByText('Does it need the internet?').click();
+	const events = await page.evaluate(() => (window as unknown as { plausible: { q: unknown[][] } }).plausible.q.filter(([name]) => name === 'FAQ Open'));
+	expect(events).toEqual([['FAQ Open', { props: { question: 'Does it need the internet?' } }]]);
+});
+
 test.describe('on the Pixel project only', () => {
 	test.skip(({ isMobile, browserName }) => !isMobile || browserName !== 'chromium', 'layout-shift entries are Chromium-only; a phone width is where the headline rewraps');
 

@@ -1,5 +1,5 @@
 // Plausible, self-hosted as on Joe's other sites: no cookies, no personal data, bots and headless browsers skipped.
-// Counts page views, Download clicks (tagged in the markup), outbound links, 404s and the first script error on a page.
+// Counts page views, Download clicks (tagged in the markup), outbound links, FAQ opens, 404s and the first script error on a page.
 const PLAUSIBLE = 'https://plausible.joekarlsson.io/js/script.tagged-events.outbound-links.js';
 
 // Queues events sent before the Plausible script loads. Defined even for bots, so nothing that calls it can throw.
@@ -23,6 +23,13 @@ if (!isBot) {
 	document.head.append(script);
 
 	if (document.documentElement.dataset.page === 'not-found') window.plausible('404', { props: { path: location.pathname } });
+
+	// Which questions people open says what stops them, the Gatekeeper one most of all
+	for (const details of document.querySelectorAll('.faq details')) {
+		details.addEventListener('toggle', () => {
+			if (details.open) window.plausible('FAQ Open', { props: { question: details.querySelector('summary').textContent.trim() } });
+		});
+	}
 
 	// Browser extensions throw into the page too; those aren't the site's errors
 	const isFromExtension = (message, source) => /^(chrome|moz|safari-web)-extension:\/\//.test(source) || /trusted-types|TrustedTypePolicy/i.test(message);
