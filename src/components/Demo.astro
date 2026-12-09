@@ -22,7 +22,7 @@ import { PARAGRAPHS } from '../lib/demo-plan.mjs';
 		</div>
 	</div>
 	<div class="under">
-		<p class="caption">A replay, not your microphone. Download the app to try it with your own voice.</p>
+		<p class="caption">A replay, not your microphone.</p>
 		<button class="btn quiet" type="button" data-toggle>Pause</button>
 	</div>
 </section>
@@ -43,7 +43,7 @@ import { PARAGRAPHS } from '../lib/demo-plan.mjs';
 	.script :global(.w.read) { color: #6b6b6b; }
 	.script :global(.w.now) { background: var(--now); color: var(--now-ink); border-radius: 0.1em; padding-inline: 0.06em; margin-inline: -0.06em; }
 	/* What Whisper heard and why the highlight moved, docked under the glass like the app's status panel */
-	.readout { background: var(--wing); padding: 16px 22px; min-height: 6.4em; font-size: 1.125rem; }
+	.readout { background: var(--wing); padding: 16px 22px; min-height: calc(2lh + 38px); font-size: 1.125rem; }
 	.readout p { margin: 0; }
 	.readout .why { margin-top: 6px; }
 	.readout p:has(.heard:empty) { visibility: hidden; }
@@ -54,8 +54,8 @@ import { PARAGRAPHS } from '../lib/demo-plan.mjs';
 	.caption { font-size: 0.9375rem; color: var(--muted); margin: 0; }
 	[data-toggle] { min-width: 9ch; }
 	@media (max-width: 820px) {
-		/* Three lines heard plus three lines of note, so the frame never changes height while it plays */
-		.readout { min-height: calc(6lh + 34px); padding: 14px 16px; font-size: 1.0625rem; }
+		/* Three lines heard plus two lines of note, so the frame never changes height while it plays */
+		.readout { min-height: calc(5lh + 34px); padding: 14px 16px; font-size: 1.0625rem; }
 		.under { align-items: flex-start; }
 	}
 	@media (prefers-reduced-motion: reduce) { .script { transition: none; } }
@@ -66,7 +66,6 @@ import { PARAGRAPHS } from '../lib/demo-plan.mjs';
 
 	const MS_PER_WORD = 330;
 	const LOOP_PAUSE_MS = 2500;
-	const IDLE = 'Every word that matches the script near your place moves the highlight.';
 	const root = document.getElementById('demo')!;
 	const $ = (name: string) => root.querySelector<HTMLElement>(`[data-${name}]`)!;
 	const scriptEl = $('script'), dot = $('dot'), statusEl = $('status'), heardEl = $('heard'), why = $('why'), toggle = $('toggle');
@@ -75,7 +74,7 @@ import { PARAGRAPHS } from '../lib/demo-plan.mjs';
 	const words = scriptWords(PARAGRAPHS);
 	const plan = buildPlan(words, demoSteps(words), MS_PER_WORD);
 
-	let cursor = -1, heard: string[] = [], hits = new Set<number>(), step = 0, timer = 0, running = false, note = IDLE;
+	let cursor = -1, heard: string[] = [], hits = new Set<number>(), step = 0, timer = 0, running = false, note = '';
 
 	function render() {
 		spans.forEach((w, i) => { w.classList.toggle('read', i < cursor); w.classList.toggle('now', i === cursor); });
@@ -88,7 +87,7 @@ import { PARAGRAPHS } from '../lib/demo-plan.mjs';
 	}
 
 	function reset() {
-		cursor = -1; heard = []; hits = new Set(); step = 0; note = IDLE;
+		cursor = -1; heard = []; hits = new Set(); step = 0; note = '';
 		render();
 	}
 
@@ -99,16 +98,21 @@ import { PARAGRAPHS } from '../lib/demo-plan.mjs';
 			timer = window.setTimeout(() => { reset(); tick(); }, LOOP_PAUSE_MS);
 			return;
 		}
-		const t = plan[step++];
+		const t = advance();
 		statusEl.textContent = t.quiet ? 'Listening, quiet' : 'Listening';
+		render();
+		timer = window.setTimeout(tick, MS_PER_WORD);
+	}
+
+	function advance() {
+		const t = plan[step++];
 		if (!t.quiet) {
 			heard.push(t.say);
 			if (t.hit) hits.add(heard.length - 1);
 			if (t.to !== undefined) cursor = t.to;
 		}
-		note = t.note ?? IDLE;
-		render();
-		timer = window.setTimeout(tick, MS_PER_WORD);
+		note = t.note ?? '';
+		return t;
 	}
 
 	function play() {
@@ -131,6 +135,10 @@ import { PARAGRAPHS } from '../lib/demo-plan.mjs';
 	reset();
 	document.fonts.ready.then(render);
 	// Plays on its own, except for people who asked their system for less motion
-	if (matchMedia('(prefers-reduced-motion: reduce)').matches) pause();
-	else play();
+	if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		// A still from mid-script, just after the ad-lib, so the paused demo still shows what it does
+		while (!(plan[step - 1]?.hit === false && plan[step]?.hit !== false)) advance();
+		render();
+		pause();
+	} else play();
 </script>

@@ -68,10 +68,13 @@ test.describe('on the desktop project only', () => {
 		expect(errors).toEqual([]);
 	});
 
-	test('waits for Play when the system asks for less motion', async ({ page }) => {
+	test('holds a still mid-script frame and waits for Play when the system asks for less motion', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await page.goto('/');
 		await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
-		await expect(page.locator('.w.now')).toHaveCount(0);
+		await expect(page.locator('.w.now')).toHaveText('word,');
+		await expect(page.locator('[data-why]')).toHaveText('Not in the script, so it waits.');
+		await page.waitForTimeout(1_000);
+		await expect(page.locator('.w.now')).toHaveText('word,');
 	});
 });

@@ -23,6 +23,7 @@ Joe wants it visual, not text heavy (2026-12-09): a diagram, small pictures of t
 | `--cue` | `#d9a441` | Stage directions: the demo's cue and the `[smile]` in the Markdown picture | `src/styles/global.css` |
 | `--rule` | `#2e2924` | Lines between table rows and FAQ items | `src/styles/global.css` |
 | Prompter | `#000`, text `#f5f5f5`, read `#6b6b6b`, reading line `#4d4321` | The demo's prompter and the feature pictures, as in the app | `src/components/Demo.astro`, `.art` |
+| Picture details | camera silhouette `#555` filling the frame like a webcam shot, under the app's text shadow; recording dot `#ff453a`; the missing prompter's lines as `#3a3a3a` bars | Only inside the feature pictures | `.art.camera`, `.art.rec` |
 | HUD | `#141414`, text `#ddd`; dot off `#555`, listening `#3ddc84` | The demo's status badge | `src/components/Demo.astro` |
 
 **Accent rationing:** yellow means "now" or "act": the current word, the primary buttons and the one diagram's boundary. Everything else is ink or grey.
@@ -45,7 +46,8 @@ Joe wants it visual, not text heavy (2026-12-09): a diagram, small pictures of t
 | Demo cue | system stack, italic | 0.5em of the script | 400 | | `.script .cue` |
 | Demo HUD | system stack | 0.875rem | 400 | 1.4 | `.hud` |
 | Demo readout | Literata | 1.125rem (1.0625rem on phones) | 400, label 800 | | `.readout` |
-| Feature pictures | system stack 1.375rem; key caps 1rem; the Markdown picture in `ui-monospace` 1.0625rem | | 600 | | `.art`, `kbd` |
+| Feature pictures | system stack 1.375rem; key caps and REC 1rem; the Markdown picture in `ui-monospace` 1.0625rem | | 600 | | `.art`, `kbd` |
+| Also line | Literata | 1.0625rem, `--muted` | 400 | | `.also` |
 | Inline code | `ui-monospace, 'SF Mono', Menlo` | 0.9em, on `--wing` | 400 | | `code`, wraps anywhere |
 
 Every font size is in rem, so a reader's browser text size applies; `body` sets `font-size-adjust: from-font` so Georgia matches Literata's x-height while the font swaps in. Literata is self-hosted as two latin-subset variable files, `public/fonts/literata-latin.woff2` (weights 400 to 800) and `literata-italic-latin.woff2` (400), `font-display: swap`, the roman one preloaded (`Base.astro`).
@@ -54,12 +56,12 @@ Every font size is in rem, so a reader's browser text size applies; `body` sets 
 
 One column, `max-width: 1120px`, 32px side padding (`.wrap`). Sections are separated by 112px of space, never rules (`section.reading`). Order: hero, demo, How it works, Made for recording, How it compares, Questions, a one-line download close, footer.
 
-Two three-column grids: the "How it works" steps inside the "Your Mac" boundary, with a yellow arrow centered in each 28px gap (`.steps`), and the feature pictures with their names (`.cards`). FAQ answers stop at 65ch.
+Two three-column grids: the "How it works" steps (icon and a title, no caption) inside the "Your Mac" boundary, with a yellow arrow centered in each 28px gap (`.steps`), and six feature pictures in two rows, each with an h3 and one short line (`.cards`): camera self-view, Mirror, click a word, shortcuts, hidden from recordings, Markdown. One muted "Also:" line under them names the smaller features (`.also`). FAQ answers stop at 65ch.
 
 ## 5. Responsive behavior
 
-- **820px and below** (`global.css`, `Demo.astro`): the nav keeps only Download; header and `.wrap` padding drop to 20px; the hero's padding drops to 24px and its gaps to 20px so the demo's first line shows on a 390x844 screen; the steps and the feature pictures stack to one column, the step arrows turn to ↓ above each step; the footer goes to two columns; the demo readout reserves `calc(6lh + 34px)` (three lines heard plus three of note) so the frame and Pause never move while it plays (tested at 320px in `e2e/site.spec.ts`).
-- **360px and below:** the wordmark drops to 18px and its icon to 24px so the header fits.
+- **820px and below** (`global.css`, `Demo.astro`): the nav keeps only Download; header and `.wrap` padding drop to 20px; the hero's padding drops to 24px and its gaps to 20px so the demo's first line shows on a 390x844 screen; the steps and the feature pictures stack to one column, the step arrows turn to ↓ above each step; the footer goes to two columns; the demo readout reserves `calc(5lh + 34px)` (three lines heard plus two of note; `calc(2lh + 38px)` on desktop) so the frame and Pause never move while it plays (tested at 320px in `e2e/site.spec.ts`).
+- **360px and below:** the wordmark drops to 18px and its icon to 24px so the header fits, with 8px of vertical padding so it stays a 44px tap target.
 - **320 and 390px:** no sideways scroll (tested). The comparison table scrolls inside its own focusable region.
 - **2560px:** the column stays 1120px, centered on black (tested for sideways scroll).
 - **Touch:** buttons are 48px tall, Pause included; the wordmark has 6px of vertical padding; footer links are at least 44px wide and get 10px top and bottom padding on phones. No `(hover: hover)` rules: hover only changes colors.
@@ -87,7 +89,7 @@ No shadows anywhere.
 | Primary (Download, Download for Mac) | `--now` fill, `--now-ink` 600 text | `--now-hover` | not styled | 2px `--now` ring, 3px offset | not used |
 | Quiet (View on GitHub, the demo's Pause/Play) | transparent, `--ink` text, 1.5px `--said` outline | `--wing` fill | not styled | 2px `--now` ring, 3px offset | not used |
 
-Every Download button links straight to the latest release's DMG, read from GitHub at build time (`src/lib/release.mjs`). The version line under the hero and the close ends with "Won't open?", which jumps to the first FAQ answer, open by default.
+Every Download button links straight to the latest release's DMG, read from GitHub at build time (`src/lib/release.mjs`). Every link that leaves the page opens in a new tab (`out` in `index.astro`, Joe 2026-12-09).
 
 ### Skip link (`.skip`)
 
@@ -101,7 +103,7 @@ Inherit the text color, underlined, 3px offset; hover fills them with `--now` an
 
 | State | Button | HUD | Readout |
 | --- | --- | --- | --- |
-| Playing (from page load) | "Pause" | green dot, "Listening", or "Listening, quiet" during the pause | "Whisper heard", the last eight words (matches in yellow bold, ad-libs grey italic), then the step's note or the default line |
+| Playing (from page load) | "Pause" | green dot, "Listening", or "Listening, quiet" during the pause | "Whisper heard", the last eight words (matches in yellow bold, ad-libs grey italic), then the step's few-word note, if it has one |
 | End of the script | "Pause" | green dot, "Done" for 2.5s, then it starts over | the last words heard |
 | Paused | "Play" | grey dot, "Paused" | as it was; hidden while nothing has been heard yet |
 
@@ -111,7 +113,7 @@ The button keeps `min-width: 9ch` so Pause and Play are one width. "A replay, no
 
 - The demo plays on load and loops, by Joe's request (2026-12-09); Pause is there for WCAG 2.2.2. The script scrolls with `transform`, 380ms `cubic-bezier(0.2, 0.7, 0.2, 1)`. Words change color with no transition.
 - Nothing else animates.
-- `prefers-reduced-motion: reduce`: the demo starts paused with "Play", and the scroll jumps instead of gliding.
+- `prefers-reduced-motion: reduce`: the demo starts paused on a still from mid-script (just after the ad-lib, so a highlighted word, read words and a note all show), with "Play"; the scroll jumps instead of gliding.
 
 ## 9. Do's and don'ts
 
@@ -119,7 +121,8 @@ The button keeps `min-width: 9ch` so Pause and Play are one width. "A replay, no
 - Do mark the current word with a highlighter, as option B did; the hover spotlight from option A was rejected (2026-12-09).
 - Do use Literata for the page (2026-12-09).
 - Don't use a video for the demo: it's the prompter in HTML, and it says it's a replay (2026-12-09). A real clip of Joe using the app is welcome as an addition.
-- Do show, don't tell: a picture or diagram and one or two short lines, never paragraphs (2026-12-09).
+- Do show, don't tell: a picture or diagram and one short line, never paragraphs, and never a line that restates what the picture shows (2026-12-09).
+- Don't add in-page "helper" links like "Won't open?" (2026-12-09).
 - Don't put checksums, attestations or terminal commands on the page (2026-12-09).
 - Don't put the reading sections on paper (option H, not picked, 2026-12-09).
 - Don't add pills, icon tiles, a logo wall, testimonials or user counts.

@@ -5,7 +5,9 @@ import { latestRelease } from '../lib/release.mjs';
 
 const repo = 'https://github.com/JoeKarlsson/followspot';
 const release = await latestRelease();
-const meta = `Version ${release.version} · ${release.dmgMB} MB · Apple silicon, macOS 14 or later · `;
+const meta = `Version ${release.version} · ${release.dmgMB} MB · Apple silicon, macOS 14 or later`;
+// Links that leave the page open in a new tab, so the page stays where the visitor left it (Joe, 2026-12-09)
+const out = { target: '_blank', rel: 'noopener' };
 ---
 
 <Base
@@ -17,9 +19,9 @@ const meta = `Version ${release.version} · ${release.dmgMB} MB · Apple silicon
 	<header>
 		<a class="mark" href="/"><img src="/favicon-32.png" alt="" width="30" height="30" />Followspot</a>
 		<nav aria-label="Main">
-			<a href="#how">How it works</a>
+			<a href="#features">Features</a>
 			<a href="#compare">Compare</a>
-			<a href={repo}>GitHub</a>
+			<a href={repo} {...out}>GitHub</a>
 			<a class="btn" href={release.dmgUrl}>Download</a>
 		</nav>
 	</header>
@@ -27,12 +29,12 @@ const meta = `Version ${release.version} · ${release.dmgMB} MB · Apple silicon
 	<main id="main">
 		<section class="hero wrap">
 			<h1><span class="said">The teleprompter that</span> <mark>follows</mark> your voice</h1>
-			<p class="lede">Read out loud and the highlight keeps your place. Free, open source, and it runs on your Mac.</p>
+			<p class="lede">Free, open source, and it runs on your Mac.</p>
 			<div class="actions">
 				<a class="btn" href={release.dmgUrl}>Download for Mac</a>
-				<a class="btn quiet" href={repo}>View on GitHub</a>
+				<a class="btn quiet" href={repo} {...out}>View on GitHub</a>
 			</div>
-			<p class="meta">{meta}<a href="#first-launch">Won't open?</a></p>
+			<p class="meta">{meta}</p>
 		</section>
 
 		<Demo />
@@ -45,42 +47,58 @@ const meta = `Version ${release.version} · ${release.dmgMB} MB · Apple silicon
 					<li>
 						<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="6" width="14" height="24" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 24a13 13 0 0 0 26 0M24 37v6M17 43h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
 						<b>You talk</b>
-						<span>It listens to the last few seconds.</span>
 					</li>
 					<li>
 						<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24h3M10 18v12M15 12v24M20 20v8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M26 24h4l-2-2M26 24l2 2" fill="none" class="stroke-said" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 16h10M34 24h10M34 32h7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
 						<b>Whisper writes it down</b>
-						<span>whisper.cpp, running on your Mac.</span>
 					</li>
 					<li>
 						<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 14h14M6 24h6M6 34h22" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".45"/><rect x="24" y="17" width="18" height="14" rx="2" class="fill-now"/><path d="M28 24h10" class="stroke-now-ink" stroke-width="3" stroke-linecap="round"/></svg>
 						<b>The highlight moves</b>
-						<span>To the words you just said.</span>
 					</li>
 				</ol>
 			</div>
-			<p class="promises">No account. No cloud. No analytics. Works offline. MIT licensed.</p>
+			<p class="promises">No analytics. Works offline. MIT licensed.</p>
 		</section>
 
-		<section class="reading wrap">
+		<section class="reading wrap" id="features">
 			<h2>Made for recording</h2>
 			<div class="cards">
 				<article>
+					<div class="art camera" aria-hidden="true">
+						<svg viewBox="0 0 120 100"><circle cx="60" cy="38" r="20"/><path d="M18 100c4-26 22-38 42-38s38 12 42 38z"/></svg>
+						<span>follows your <mark>voice</mark></span>
+					</div>
+					<h3>Your camera behind the words</h3>
+					<p>Check your framing and eye line as you read.</p>
+				</article>
+				<article>
 					<div class="art mirror" aria-hidden="true"><span>follows your <mark>voice</mark></span></div>
 					<h3>Mirror mode</h3>
-					<p>For beam-splitter glass, with the text centered on the lens.</p>
+					<p>For beam-splitter glass. Flips the camera too.</p>
+				</article>
+				<article>
+					<div class="art retake" aria-hidden="true"><span>Read me <mark>out</mark> loud<svg viewBox="0 0 16 22"><path d="M2 1v17l4.5-4 3 7 3-1.4-3-6.8 6-.3z"/></svg></span></div>
+					<h3>Click a word to retake</h3>
+					<p>Remembers your place in each script.</p>
+				</article>
+				<article>
+					<div class="art keys" aria-hidden="true"><kbd>⌃⌥Space</kbd><kbd>PgDn</kbd></div>
+					<h3>Shortcuts, clickers, pedals</h3>
+					<p>The ⌃⌥ shortcuts work even with your recorder in front.</p>
+				</article>
+				<article>
+					<div class="art rec" aria-hidden="true"><span class="dot"></span><span>REC</span><span class="gone"><i></i><i></i></span></div>
+					<h3>Hidden from recordings</h3>
+					<p>Check it with your recorder; some ignore it.</p>
 				</article>
 				<article>
 					<div class="art md" aria-hidden="true"><span class="h"># Intro</span><span>Hi, I'm Joe.</span><span class="cue">[smile]</span></div>
 					<h3>Plain Markdown</h3>
-					<p>Write in your own editor. <i>[Cues]</i> are never listened for.</p>
-				</article>
-				<article>
-					<div class="art keys" aria-hidden="true"><kbd>PgUp</kbd><kbd>PgDn</kbd><kbd>B</kbd></div>
-					<h3>Clickers and pedals</h3>
-					<p>Page through by hand whenever you want.</p>
+					<p>Save in any editor and it updates live. <i>[Cues]</i> are never listened for.</p>
 				</article>
 			</div>
+			<p class="also">Also: text size, column width and reading line; keeps the screen awake, floats above other windows, runs any Whisper model.</p>
 		</section>
 
 		<section class="reading wrap" id="compare">
@@ -102,26 +120,25 @@ const meta = `Version ${release.version} · ${release.dmgMB} MB · Apple silicon
 		<section class="reading wrap" id="faq">
 			<h2>Questions</h2>
 			<div class="faq">
-				<!-- Open from the start: almost everyone who downloads hits this, and "Won't open?" links here -->
-				<details id="first-launch" open>
+				<details>
 					<summary>macOS says it can't open Followspot</summary>
-					<p>The app isn't signed with an Apple Developer ID yet. Open System Settings, then Privacy &amp; Security, and click Open Anyway. You do this once per version.</p>
+					<p>The app isn't signed with an Apple Developer ID yet. Open System Settings, then Privacy &amp; Security, and click Open Anyway. Once per version.</p>
 				</details>
 				<details>
 					<summary>Does it need the internet?</summary>
-					<p>Once, to download a speech model. After that it works offline. The app also checks GitHub for a new version once a day, which you can turn off in Settings.</p>
+					<p>Only to download a speech model, once. The app also checks GitHub for updates daily; you can turn that off.</p>
 				</details>
 				<details>
 					<summary>Which model should I pick?</summary>
-					<p><code>small.en</code> (466 MB) suits most laptops. <code>large-v3-turbo</code> (1.6 GB) is the most accurate if your Mac keeps up.</p>
+					<p><code>small.en</code> (466 MB) for most laptops. <code>large-v3-turbo</code> (1.6 GB) if your Mac keeps up.</p>
 				</details>
 				<details>
 					<summary>Where are my scripts and models?</summary>
-					<p>Scripts are your own Markdown files, wherever you keep them. Models live in <code>~/Library/Application Support/Followspot/models</code>. To uninstall, delete the app and that folder.</p>
+					<p>Scripts are in <code>~/Documents/Followspot</code>, or any folder you pick. Models are in <code>~/Library/Application Support/Followspot/models</code>. To uninstall, delete the app and that folder.</p>
 				</details>
 				<details>
 					<summary>Intel Mac or Linux?</summary>
-					<p>Run it in any browser from source. The <a href={`${repo}#readme`}>README</a> has the four commands.</p>
+					<p>Run it in a browser from source. See the <a href={`${repo}#readme`} {...out}>README</a>.</p>
 				</details>
 			</div>
 		</section>
@@ -129,7 +146,7 @@ const meta = `Version ${release.version} · ${release.dmgMB} MB · Apple silicon
 		<section class="reading wrap install" id="install">
 			<h2>Read your own script</h2>
 			<a class="btn" href={release.dmgUrl}>Download for Mac</a>
-			<p class="meta">{meta}<a href="#first-launch">Won't open?</a> · <a href={release.url}>Release notes</a></p>
+			<p class="meta">{meta} · <a href={release.url} {...out}>Release notes</a></p>
 		</section>
 	</main>
 
@@ -137,10 +154,10 @@ const meta = `Version ${release.version} · ${release.dmgMB} MB · Apple silicon
 		<hr />
 		<p class="rule-note">Anything after the second rule is ignored, like a shot list.</p>
 		<div class="cols">
-			<div><h2>Followspot</h2><p>Made by <a href="https://www.joekarlsson.com/">Joe Karlsson</a> on top of <a href="https://github.com/ggml-org/whisper.cpp">whisper.cpp</a>.</p></div>
-			<div><h2>Get it</h2><ul><li><a href={`${repo}/releases`}>Releases</a></li><li><a href={`${repo}/blob/main/CHANGELOG.md`}>Changelog</a></li></ul></div>
-			<div><h2>Project</h2><ul><li><a href={repo}>Source</a></li><li><a href="https://www.joekarlsson.com/blog/followspot-local-whisper-teleprompter/">Why I built it</a></li><li><a href={`${repo}/issues`}>Report a bug</a></li><li><a href={`${repo}/blob/main/CONTRIBUTING.md`}>Contributing</a></li><li><a href={`${repo}/blob/main/SECURITY.md`}>Security</a></li></ul></div>
-			<div><h2>License</h2><ul><li><a href={`${repo}/blob/main/LICENSE`}>MIT</a></li></ul></div>
+			<div><h2>Followspot</h2><p>Made by <a href="https://www.joekarlsson.com/" {...out}>Joe Karlsson</a> on top of <a href="https://github.com/ggml-org/whisper.cpp" {...out}>whisper.cpp</a>.</p></div>
+			<div><h2>Get it</h2><ul><li><a href={`${repo}/releases`} {...out}>Releases</a></li><li><a href={`${repo}/blob/main/CHANGELOG.md`} {...out}>Changelog</a></li></ul></div>
+			<div><h2>Project</h2><ul><li><a href={repo} {...out}>Source</a></li><li><a href="https://www.joekarlsson.com/blog/followspot-local-whisper-teleprompter/" {...out}>Why I built it</a></li><li><a href={`${repo}/issues`} {...out}>Report a bug</a></li><li><a href={`${repo}/blob/main/CONTRIBUTING.md`} {...out}>Contributing</a></li><li><a href={`${repo}/blob/main/SECURITY.md`} {...out}>Security</a></li></ul></div>
+			<div><h2>License</h2><ul><li><a href={`${repo}/blob/main/LICENSE`} {...out}>MIT</a></li></ul></div>
 		</div>
 	</footer>
 </Base>

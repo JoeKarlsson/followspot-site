@@ -68,7 +68,6 @@ h3 { font: 800 1.375rem/1.25 Literata, Georgia, serif; margin: 0; }
 .steps li { display: grid; gap: 6px; justify-items: start; position: relative; }
 .steps svg { width: 56px; height: 56px; color: var(--ink); margin-bottom: 8px; }
 .steps b { font-size: 1.25rem; font-weight: 800; }
-.steps span { color: var(--muted); font-size: 1.0625rem; }
 .steps li + li::before { content: '→'; position: absolute; left: -28px; width: 28px; text-align: center; top: 14px; color: var(--now); font-size: 1.5rem; }
 .fill-now { fill: var(--now); }
 .stroke-now-ink { stroke: var(--now-ink); }
@@ -85,6 +84,19 @@ h3 { font: 800 1.375rem/1.25 Literata, Georgia, serif; margin: 0; }
 .art.md .h { color: var(--said); }
 .art.md .cue { color: var(--cue); font-style: italic; }
 .art.keys { flex-direction: row; gap: 10px; }
+/* The camera picture: a person in the app's default 25% self-view, the script over it */
+.art.camera { position: relative; overflow: hidden; }
+.art.camera svg { position: absolute; bottom: -35%; height: 130%; fill: #555; }
+.art.camera span { position: relative; text-shadow: 0 0 .12em #000, 0 0 .3em #000; } /* design-ok: the app's own shadow that keeps text legible over the camera */
+.art.retake span { position: relative; }
+.art.retake svg { position: absolute; width: 16px; left: 5.4em; top: 0.9em; fill: #fff; stroke: #000; stroke-width: 1.2; }
+.art.rec { flex-direction: row; gap: 8px; font-size: 1rem; color: var(--muted); }
+.art.rec .dot { width: 12px; height: 12px; border-radius: 50%; background: #ff453a; }
+/* The prompter left out of the recording: its lines as faint bars inside a dashed outline */
+.art.rec .gone { display: grid; gap: 8px; padding: 16px 14px; border: 1.5px dashed var(--said); border-radius: 6px; margin-left: 10px; }
+.art.rec .gone i { display: block; width: 84px; height: 6px; border-radius: 3px; background: #3a3a3a; }
+.art.rec .gone i + i { width: 56px; }
+.also { margin: 36px 0 0; max-width: 46em; color: var(--muted); font-size: 1.0625rem; }
 kbd { font: 600 1rem var(--prompter-font); background: var(--wing); border: 1.5px solid var(--said); border-bottom-width: 4px; border-radius: 6px; padding: 8px 12px; }
 
 .faq { max-width: 46em; }
@@ -128,6 +140,6 @@ footer p { margin: 0; }
 	.wrap { padding-inline: 20px; }
 }
 @media (max-width: 360px) {
-	.mark { font-size: 1.125rem; }
+	.mark { font-size: 1.125rem; padding-block: 8px; }
 	.mark img { width: 24px; height: 24px; }
 }

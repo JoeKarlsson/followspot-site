@@ -29,12 +29,12 @@ export function demoSteps(words) {
 	return [
 		{ read: span('Hi,', 'time.') },
 		{ read: span('Skip', 'word,') },
-		{ adlib: ['or', 'you', 'know', 'wing', 'it', 'a', 'bit'], note: 'None of that is in the script, so the highlight holds on “word,”.' },
-		{ read: span('I', 'up.', at('Skip')), note: 'Back on script: “I match” lines up two words, so it moves on.' },
-		{ pause: 2600, note: 'Quiet. Nothing heard, so nothing moves.' },
+		{ adlib: ['or', 'you', 'know', 'wing', 'it', 'a', 'bit'], note: 'Not in the script, so it waits.' },
+		{ read: span('I', 'up.', at('Skip')), note: 'Back on script, so it moves on.' },
+		{ pause: 2600, note: 'Quiet, so it holds.' },
 		{ read: span('Stop', 'set.') },
 		{ read: span('Everything', 'computer') },
-		{ skip: at('No', at('computer')), said: ['no', 'account', 'no', 'cloud'], note: 'Skipped “and nowhere else.” Two words matched further on, so it jumped ahead.' },
+		{ skip: at('No', at('computer')), said: ['no', 'account', 'no', 'cloud'], note: 'Skipped a phrase, so it jumps ahead.' },
 		{ read: span("That's", 'script.') },
 	];
 }
