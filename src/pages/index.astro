@@ -2,36 +2,22 @@
 import Base from '../layouts/Base.astro';
 import Demo from '../components/Demo.astro';
 import { latestRelease } from '../lib/release.mjs';
+import { OUT as out, REPO_URL as repo } from '../lib/site.mjs';
 
-const repo = 'https://github.com/JoeKarlsson/followspot';
 const release = await latestRelease();
 const meta = `Version ${release.version} · ${release.dmgMB} MB · Apple silicon, macOS 14 or later`;
-// Links that leave the page open in a new tab, so the page stays where the visitor left it (Joe, 2026-12-09)
-const out = { target: '_blank', rel: 'noopener' };
 ---
 
 <Base
-	release={release}
 	title="Followspot: the teleprompter that follows your voice"
 	description="Read your script out loud and the highlight follows you, word by word. Followspot runs a Whisper model on your own computer, and it's free and open source."
 >
-	<a class="skip" href="#main">Skip to content</a>
-	<header>
-		<a class="mark" href="/"><img src="/favicon-32.png" alt="" width="30" height="30" />Followspot</a>
-		<nav aria-label="Main">
-			<a href="#features">Features</a>
-			<a href="#compare">Compare</a>
-			<a href={repo} {...out}>GitHub</a>
-			<a class="btn" href={release.dmgUrl}>Download</a>
-		</nav>
-	</header>
-
 	<main id="main">
 		<section class="hero wrap">
 			<h1><span class="said">The teleprompter that</span> <mark>follows</mark> your voice</h1>
 			<p class="lede">Free, open source, and it runs on your Mac.</p>
 			<div class="actions">
-				<a class="btn" href={release.dmgUrl}>Download for Mac</a>
+				<a class="btn plausible-event-name=Download plausible-event-place=hero" href={release.dmgUrl}>Download for Mac</a>
 				<a class="btn quiet" href={repo} {...out}>View on GitHub</a>
 			</div>
 			<p class="meta">{meta}</p>
@@ -58,7 +44,7 @@ const out = { target: '_blank', rel: 'noopener' };
 					</li>
 				</ol>
 			</div>
-			<p class="promises">No analytics. Works offline. MIT licensed.</p>
+			<p class="promises">No telemetry. Works offline. MIT licensed.</p>
 		</section>
 
 		<section class="reading wrap" id="features">
@@ -145,19 +131,9 @@ const out = { target: '_blank', rel: 'noopener' };
 
 		<section class="reading wrap install" id="install">
 			<h2>Read your own script</h2>
-			<a class="btn" href={release.dmgUrl}>Download for Mac</a>
+			<a class="btn plausible-event-name=Download plausible-event-place=close" href={release.dmgUrl}>Download for Mac</a>
 			<p class="meta">{meta} · <a href={release.url} {...out}>Release notes</a></p>
 		</section>
 	</main>
 
-	<footer class="wrap">
-		<hr />
-		<p class="rule-note">Anything after the second rule is ignored, like a shot list.</p>
-		<div class="cols">
-			<div><h2>Followspot</h2><p>Made by <a href="https://www.joekarlsson.com/" {...out}>Joe Karlsson</a> on top of <a href="https://github.com/ggml-org/whisper.cpp" {...out}>whisper.cpp</a>.</p></div>
-			<div><h2>Get it</h2><ul><li><a href={`${repo}/releases`} {...out}>Releases</a></li><li><a href={`${repo}/blob/main/CHANGELOG.md`} {...out}>Changelog</a></li></ul></div>
-			<div><h2>Project</h2><ul><li><a href={repo} {...out}>Source</a></li><li><a href="https://www.joekarlsson.com/blog/followspot-local-whisper-teleprompter/" {...out}>Why I built it</a></li><li><a href={`${repo}/issues`} {...out}>Report a bug</a></li><li><a href={`${repo}/blob/main/CONTRIBUTING.md`} {...out}>Contributing</a></li><li><a href={`${repo}/blob/main/SECURITY.md`} {...out}>Security</a></li></ul></div>
-			<div><h2>License</h2><ul><li><a href={`${repo}/blob/main/LICENSE`} {...out}>MIT</a></li></ul></div>
-		</div>
-	</footer>
 </Base>

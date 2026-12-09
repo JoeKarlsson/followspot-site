@@ -10,29 +10,62 @@ const watchErrors = (page: Page) => {
 	return errors;
 };
 
-test('loads with no errors, one h1 and no sideways scroll', async ({ page }) => {
-	const errors = watchErrors(page);
-	await page.goto('/');
-	await expect(page.locator('h1')).toHaveCount(1);
-	await page.waitForLoadState('networkidle');
-	expect(errors).toEqual([]);
-	expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-});
+// Every page type: the home page, and the 404 that any missing path gets
+const PAGES = [
+	{ path: '/', indexed: true },
+	{ path: '/zz-no-such-page/', indexed: false },
+];
 
-test('has no serious or critical axe violations', async ({ page }) => {
-	await page.goto('/');
-	await page.waitForLoadState('networkidle');
-	const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
-	const bad = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
-	expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' | ')}`)).toEqual([]);
-});
+for (const { path, indexed } of PAGES) {
+	test.describe(`${path}`, () => {
+		test('loads with no errors, one h1 and no sideways scroll', async ({ page }) => {
+			const errors = watchErrors(page);
+			const res = await page.goto(path);
+			expect(res!.status()).toBe(indexed ? 200 : 404);
+			await expect(page.locator('h1')).toHaveCount(1);
+			await page.waitForLoadState('networkidle');
+			// The 404 response itself is logged as a console error; nothing else may be
+			expect(errors.filter((e) => indexed || !/404/.test(e))).toEqual([]);
+			expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+		});
 
-test('carries a CSP, a canonical URL and a link-preview card', async ({ page, request }) => {
-	await page.goto('/');
-	await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute('content', /script-src 'self'/);
-	await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /^https:\/\//);
-	const image = await page.locator('meta[property="og:image"]').getAttribute('content');
-	expect((await request.get(new URL(image!).pathname)).status()).toBe(200);
+		test('has no serious or critical axe violations', async ({ page }) => {
+			await page.goto(path);
+			await page.waitForLoadState('networkidle');
+			const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
+			const bad = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+			expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' | ')}`)).toEqual([]);
+		});
+
+		test('carries a CSP, the metadata a search engine and a link preview need, and new-tab outside links', async ({ page, request }) => {
+			await page.goto(path);
+			await expect(page.locator('meta[http-equiv="Content-Security-Policy"]')).toHaveAttribute('content', /script-src 'self' https:\/\/plausible\.joekarlsson\.io/);
+			await expect(page).toHaveTitle(/\S/);
+			expect((await page.locator('meta[name="description"]').getAttribute('content'))!.length).toBeLessThanOrEqual(160);
+			await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'only dark');
+			await expect(page.locator('meta[name="darkreader-lock"]')).toHaveCount(1);
+			if (indexed) {
+				await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /^https:\/\//);
+				await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+			} else {
+				await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+				await expect(page.locator('html')).toHaveAttribute('data-page', 'not-found');
+			}
+			const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+			expect((await request.get(new URL(image!).pathname)).status()).toBe(200);
+			for (const link of await page.locator('a[href^="http"]:not([href*=".dmg"])').all()) {
+				await expect(link).toHaveAttribute('target', '_blank');
+				await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+			}
+		});
+	});
+}
+
+test('the sitemap lists exactly the indexed pages, and robots.txt points at it', async ({ request }) => {
+	const sitemap = await (await request.get('/sitemap.xml')).text();
+	const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+	expect(listed).toEqual(PAGES.filter((p) => p.indexed).map((p) => p.path));
+	expect(await (await request.get('/robots.txt')).text()).toContain('Sitemap: https://followspot.joekarlsson.com/sitemap.xml');
 });
 
 test.describe('on the desktop project only', () => {

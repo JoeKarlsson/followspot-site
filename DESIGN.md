@@ -56,6 +56,8 @@ Every font size is in rem, so a reader's browser text size applies; `body` sets 
 
 One column, `max-width: 1120px`, 32px side padding (`.wrap`). Sections are separated by 112px of space, never rules (`section.reading`). Order: hero, demo, How it works, Made for recording, How it compares, Questions, a one-line download close, footer.
 
+The skip link, header and footer live in `src/layouts/Base.astro`, so the 404 page (`src/pages/404.astro`) shares them. The 404 is the hero alone: "That line isn't in the script" with "in" under the highlighter, one line, and "Back to the top". The footer's first column ends with a muted line saying the site counts visits with Plausible.
+
 Two three-column grids: the "How it works" steps (icon and a title, no caption) inside the "Your Mac" boundary, with a yellow arrow centered in each 28px gap (`.steps`), and six feature pictures in two rows, each with an h3 and one short line (`.cards`): camera self-view, Mirror, click a word, shortcuts, hidden from recordings, Markdown. One muted "Also:" line under them names the smaller features (`.also`). FAQ answers stop at 65ch.
 
 ## 5. Responsive behavior

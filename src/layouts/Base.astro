@@ -1,27 +1,33 @@
 ---
 import '../styles/global.css';
+import { latestRelease } from '../lib/release.mjs';
+import { OUT, REPO_URL } from '../lib/site.mjs';
 
 interface Props {
 	title: string;
 	description: string;
-	release: { version: string; dmgUrl: string };
+	/** The 404 page: kept out of search and reported to analytics as a 404 */
+	notFound?: boolean;
 }
-const { title, description, release } = Astro.props;
+const { title, description, notFound = false } = Astro.props;
+const release = await latestRelease();
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const image = new URL('/og.png', Astro.site).href;
 
 // The policy rides in a meta tag (GitHub Pages can't set headers), so it can't carry frame-ancestors or report-uri
+const PLAUSIBLE = 'https://plausible.joekarlsson.io';
 const CSP = [
 	"default-src 'self'",
-	"script-src 'self'",
+	`script-src 'self' ${PLAUSIBLE}`,
 	"style-src 'self'",
 	"img-src 'self' data:",
 	"font-src 'self'",
-	"connect-src 'self'",
+	`connect-src 'self' ${PLAUSIBLE}`,
 	"base-uri 'none'",
 	"form-action 'none'",
 	"object-src 'none'",
 	"require-trusted-types-for 'script'",
+	'trusted-types plausible',
 ].join('; ');
 
 const structuredData = {
@@ -40,7 +46,7 @@ const structuredData = {
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-page={notFound ? 'not-found' : undefined}>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -49,7 +55,7 @@ const structuredData = {
 		<meta name="referrer" content="strict-origin-when-cross-origin" />
 		<title>{title}</title>
 		<meta name="description" content={description} />
-		<link rel="canonical" href={canonical} />
+		{notFound ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
 		<meta name="author" content="Joe Karlsson" />
 		<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -61,6 +67,7 @@ const structuredData = {
 		<link rel="preload" href="/fonts/literata-latin.woff2" as="font" type="font/woff2" crossorigin />
 		<meta property="og:type" content="website" />
 		<meta property="og:site_name" content="Followspot" />
+		<meta property="og:locale" content="en_US" />
 		<meta property="og:url" content={canonical} />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
@@ -69,9 +76,40 @@ const structuredData = {
 		<meta property="og:image:height" content="630" />
 		<meta property="og:image:alt" content="The teleprompter that follows your voice, with the word follows under a yellow highlighter" />
 		<meta name="twitter:card" content="summary_large_image" />
-		<script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />
+		<meta name="twitter:site" content="@joekarlsson1" />
+		<meta name="twitter:creator" content="@joekarlsson1" />
+		{!notFound && <script type="application/ld+json" is:inline set:html={JSON.stringify(structuredData)} />}
 	</head>
 	<body>
+		<a class="skip" href="#main">Skip to content</a>
+		<header>
+			<a class="mark" href="/"><img src="/favicon-32.png" alt="" width="30" height="30" />Followspot</a>
+			<nav aria-label="Main">
+				<a href="/#features">Features</a>
+				<a href="/#compare">Compare</a>
+				<a href={REPO_URL} {...OUT}>GitHub</a>
+				<a class="btn plausible-event-name=Download plausible-event-place=header" href={release.dmgUrl}>Download</a>
+			</nav>
+		</header>
+
 		<slot />
+
+		<footer class="wrap">
+			<hr />
+			<p class="rule-note">Anything after the second rule is ignored, like a shot list.</p>
+			<div class="cols">
+				<div>
+					<h2>Followspot</h2>
+					<p>Made by <a href="https://www.joekarlsson.com/" {...OUT}>Joe Karlsson</a> on top of <a href="https://github.com/ggml-org/whisper.cpp" {...OUT}>whisper.cpp</a>.</p>
+					<p class="privacy">This site counts visits with <a href="https://plausible.io/data-policy" {...OUT}>Plausible</a>: no cookies, no personal data.</p>
+				</div>
+				<div><h2>Get it</h2><ul><li><a href={`${REPO_URL}/releases`} {...OUT}>Releases</a></li><li><a href={`${REPO_URL}/blob/main/CHANGELOG.md`} {...OUT}>Changelog</a></li></ul></div>
+				<div><h2>Project</h2><ul><li><a href={REPO_URL} {...OUT}>Source</a></li><li><a href="https://www.joekarlsson.com/blog/followspot-local-whisper-teleprompter/" {...OUT}>Why I built it</a></li><li><a href={`${REPO_URL}/issues`} {...OUT}>Report a bug</a></li><li><a href={`${REPO_URL}/blob/main/CONTRIBUTING.md`} {...OUT}>Contributing</a></li><li><a href={`${REPO_URL}/blob/main/SECURITY.md`} {...OUT}>Security</a></li></ul></div>
+				<div><h2>License</h2><ul><li><a href={`${REPO_URL}/blob/main/LICENSE`} {...OUT}>MIT</a></li></ul></div>
+			</div>
+		</footer>
+		<script>
+			import '../scripts/analytics.js';
+		</script>
 	</body>
 </html>

@@ -15,10 +15,16 @@ export function pickRelease(release) {
 	};
 }
 
-export async function latestRelease() {
-	// CI passes its token so the shared runner IPs don't hit the 60-an-hour anonymous limit
-	const headers = { Accept: 'application/vnd.github+json', ...(process.env.GITHUB_TOKEN && { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }) };
-	const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers });
-	if (!res.ok) throw new Error(`GitHub releases lookup failed: ${res.status} ${await res.text()}`);
-	return pickRelease(await res.json());
+let lookup;
+
+/** One lookup per build, shared by every page and the layout. */
+export function latestRelease() {
+	lookup ??= (async () => {
+		// CI passes its token so the shared runner IPs don't hit the 60-an-hour anonymous limit
+		const headers = { Accept: 'application/vnd.github+json', ...(process.env.GITHUB_TOKEN && { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }) };
+		const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers });
+		if (!res.ok) throw new Error(`GitHub releases lookup failed: ${res.status} ${await res.text()}`);
+		return pickRelease(await res.json());
+	})();
+	return lookup;
 }
