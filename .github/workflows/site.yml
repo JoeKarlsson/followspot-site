@@ -1,13 +1,16 @@
 name: Site
 
-# Builds the site and runs the unit and browser tests on every change.
-# A change to only the decisions log skips it: that file isn't part of the built site.
+# Builds the site and runs the unit and browser tests on every change; a push to main that passes deploys it
+# to GitHub Pages. A change to only the decisions log skips it: that file isn't part of the built site.
 on:
   push:
     branches: [main]
     paths-ignore: [DECISIONS.md]
   pull_request:
     paths-ignore: [DECISIONS.md]
+  # The download link is read from the latest Followspot release at build time, so a daily rebuild picks up new releases
+  schedule:
+    - cron: '17 6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -60,3 +63,23 @@ jobs:
           name: e2e-results
           path: test-results
           retention-days: 7
+
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
