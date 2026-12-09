@@ -12,6 +12,23 @@
 	font-display: swap;
 	src: url('/fonts/literata-italic-latin.woff2') format('woff2');
 }
+/* Georgia scaled to Literata's widths on lowercase text (measured per weight), so the headline wraps the same before and after the font swaps in */
+@font-face {
+	font-family: 'Literata Fallback';
+	font-weight: 400;
+	src: local('Georgia');
+	size-adjust: 104.5%;
+	ascent-override: 112.9%;
+	descent-override: 29.7%;
+}
+@font-face {
+	font-family: 'Literata Fallback';
+	font-weight: 700 800;
+	src: local('Georgia Bold'), local('Georgia-Bold');
+	size-adjust: 101.2%;
+	ascent-override: 116.6%;
+	descent-override: 30.6%;
+}
 
 /* The app's own colors (followspot DESIGN.md): stage black, the "now" yellow, the cue amber */
 :root {
@@ -29,7 +46,7 @@
 }
 * { box-sizing: border-box; }
 html, body { overflow-x: clip; }
-body { margin: 0; background: var(--stage); color: var(--ink); font: 1.1875rem/1.6 Literata, Georgia, serif; font-size-adjust: from-font; }
+body { margin: 0; background: var(--stage); color: var(--ink); font: 1.1875rem/1.6 Literata, 'Literata Fallback', Georgia, serif; font-size-adjust: from-font; }
 a { color: inherit; text-underline-offset: 3px; }
 a:hover { background: var(--now); color: var(--now-ink); }
 :focus-visible { outline: 2px solid var(--now); outline-offset: 3px; }
@@ -43,7 +60,7 @@ header { display: flex; align-items: center; justify-content: space-between; pad
 .mark img { width: 30px; height: 30px; }
 nav { display: flex; gap: 26px; align-items: center; font-size: 1.0625rem; }
 nav a { text-decoration: none; padding-block: 10px; }
-.btn { display: inline-block; background: var(--now); color: var(--now-ink); text-decoration: none; padding: 12px 20px; border-radius: 6px; border: 0; font: 600 1.0625rem Literata, Georgia, serif; cursor: pointer; }
+.btn { display: inline-block; background: var(--now); color: var(--now-ink); text-decoration: none; padding: 12px 20px; border-radius: 6px; border: 0; font: 600 1.0625rem Literata, 'Literata Fallback', Georgia, serif; cursor: pointer; }
 .btn:hover { background: var(--now-hover); color: var(--now-ink); }
 .btn.quiet { background: transparent; color: var(--ink); outline: 1.5px solid var(--said); outline-offset: -1.5px; }
 .btn.quiet:hover { background: var(--wing); color: var(--ink); }
@@ -51,7 +68,7 @@ nav a { text-decoration: none; padding-block: 10px; }
 
 /* Hero: the headline is set like a line on the prompter, already read up to "follows" */
 .hero { padding-block: 72px 40px; }
-h1 { font: 800 clamp(2.25rem, 1rem + 6vw, 5.5rem)/1.08 Literata, Georgia, serif; margin: 0; max-width: 22ch; overflow-wrap: break-word; }
+h1 { font: 800 clamp(2.25rem, 1rem + 6vw, 5.5rem)/1.08 Literata, 'Literata Fallback', Georgia, serif; margin: 0; max-width: 22ch; overflow-wrap: break-word; }
 h1 .said { color: var(--said); }
 h1 mark { display: inline-block; background: var(--now); color: var(--now-ink); padding: 0 0.08em 0.02em; line-height: 0.92; border-radius: 0.04em; }
 .lede { font-size: 1.375rem; max-width: 34em; margin: 36px 0 0; }
@@ -59,8 +76,8 @@ h1 mark { display: inline-block; background: var(--now); color: var(--now-ink); 
 .meta { font-size: 1rem; color: var(--muted); margin: 16px 0 0; }
 
 section.reading { padding-block: 112px 0; }
-h2 { font: 800 clamp(2.125rem, 1.2rem + 2.6vw, 3.75rem)/1.1 Literata, Georgia, serif; margin: 0 0 40px; max-width: 18ch; }
-h3 { font: 800 1.375rem/1.25 Literata, Georgia, serif; margin: 0; }
+h2 { font: 800 clamp(2.125rem, 1.2rem + 2.6vw, 3.75rem)/1.1 Literata, 'Literata Fallback', Georgia, serif; margin: 0 0 40px; max-width: 18ch; }
+h3 { font: 800 1.375rem/1.25 Literata, 'Literata Fallback', Georgia, serif; margin: 0; }
 
 /* The one diagram: a boundary drawn around your Mac, with every step inside it */
 .boundary { border: 2px solid var(--now); border-radius: 12px; padding: 36px 28px 28px; position: relative; }

@@ -68,6 +68,37 @@ test('the sitemap lists exactly the indexed pages, and robots.txt points at it',
 	expect(await (await request.get('/robots.txt')).text()).toContain('Sitemap: https://followspot.joekarlsson.com/sitemap.xml');
 });
 
+test.describe('on the Pixel project only', () => {
+	test.skip(({ isMobile, browserName }) => !isMobile || browserName !== 'chromium', 'layout-shift entries are Chromium-only; a phone width is where the headline rewraps');
+
+	test('the hero holds still when Literata arrives late', async ({ page }) => {
+		// A slow font lands after first paint, the way it does on a phone network
+		await page.route('**/*.woff2', async (route) => {
+			await new Promise((resolve) => setTimeout(resolve, 1500));
+			await route.continue();
+		});
+		await page.addInitScript(() => {
+			(window as unknown as { shift: number }).shift = 0;
+			new PerformanceObserver((list) => {
+				for (const entry of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) {
+					if (!entry.hadRecentInput) (window as unknown as { shift: number }).shift += entry.value;
+				}
+			}).observe({ type: 'layout-shift', buffered: true });
+		});
+		await page.goto('/');
+		const hasGeorgia = await page.evaluate(() => {
+			const context = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
+			const width = (font: string) => ((context.font = font), context.measureText('teleprompter').width);
+			return width('40px Georgia, monospace') !== width('40px monospace');
+		});
+		test.skip(!hasGeorgia, 'the fallback is sized from Georgia, which Linux runners lack');
+		await page.waitForFunction(() => document.fonts.check('800 40px Literata') && document.fonts.status === 'loaded');
+		// Two frames after the swap, so its layout shift has been reported
+		await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+		expect(await page.evaluate(() => (window as unknown as { shift: number }).shift)).toBeLessThan(0.01);
+	});
+});
+
 test.describe('on the desktop project only', () => {
 	test.skip(({ isMobile }) => isMobile, 'sets its own viewport');
 

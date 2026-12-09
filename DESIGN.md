@@ -50,6 +50,8 @@ Joe wants it visual, not text heavy (2026-12-09): a diagram, small pictures of t
 | Also line | Literata | 1.0625rem, `--muted` | 400 | | `.also` |
 | Inline code | `ui-monospace, 'SF Mono', Menlo` | 0.9em, on `--wing` | 400 | | `code`, wraps anywhere |
 
+Until Literata loads, text is set in Georgia scaled to Literata's widths ('Literata Fallback': 104.5% at 400, 101.2% at 800), so the headline wraps the same before and after the swap and nothing below it jumps. An e2e test on the Pixel project holds the shift under 0.01.
+
 Every font size is in rem, so a reader's browser text size applies; `body` sets `font-size-adjust: from-font` so Georgia matches Literata's x-height while the font swaps in. Literata is self-hosted as two latin-subset variable files, `public/fonts/literata-latin.woff2` (weights 400 to 800) and `literata-italic-latin.woff2` (400), `font-display: swap`, the roman one preloaded (`Base.astro`).
 
 ## 4. Layout
