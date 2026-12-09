@@ -88,3 +88,9 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      # Bing and the other IndexNow engines recrawl now; skipped on the daily rebuild, which changes nothing they index
+      - if: github.event_name == 'push'
+        uses: JoeKarlsson/.github/indexnow/submit@7efbc74c5aad78d4eb293b6f3d3f9f8bacd05e30
+        with:
+          host: followspot.joekarlsson.com
+          key: a3c5daf586701b173b5a83e645f233e9
