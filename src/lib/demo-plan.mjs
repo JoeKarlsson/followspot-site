@@ -2,8 +2,7 @@
 // Each step is something the real tracker does: follow, hold on an ad-lib, hold through silence, jump on a skip.
 
 export const PARAGRAPHS = [
-	{ cue: '[Press Play. A pretend reader takes it from here.]' },
-	{ text: "Hi, I'm your script. Read me out loud and the yellow word follows your voice, one word at a time." },
+	{ text: "Hi, I'm your script. Read me out loud and the highlight follows your voice, one word at a time." },
 	{ text: 'Skip ahead, flub a word, or ad-lib a little. I match the words around your place and catch up.' },
 	{ cue: '[Takes a sip of coffee]' },
 	{ text: "Stop talking and I stop too. There's no scroll speed to set." },
@@ -25,16 +24,18 @@ export function wordAt(words, text, from = 0) {
 
 export function demoSteps(words) {
 	const at = (t, from) => wordAt(words, t, from);
+	// The last word is looked up from the first, so a word repeated earlier in the script can't end a range before it starts
+	const span = (first, last, from) => { const start = at(first, from); return [start, at(last, start)]; };
 	return [
-		{ read: [0, at('time.')] },
-		{ read: [at('Skip'), at('word,')] },
+		{ read: span('Hi,', 'time.') },
+		{ read: span('Skip', 'word,') },
 		{ adlib: ['or', 'you', 'know', 'wing', 'it', 'a', 'bit'], note: 'None of that is in the script, so the highlight holds on “word,”.' },
-		{ read: [at('I', at('word,')), at('up.')], note: 'Back on script: “I match” lines up two words, so it moves on.' },
+		{ read: span('I', 'up.', at('Skip')), note: 'Back on script: “I match” lines up two words, so it moves on.' },
 		{ pause: 2600, note: 'Quiet. Nothing heard, so nothing moves.' },
-		{ read: [at('Stop'), at('set.')] },
-		{ read: [at('Everything'), at('computer')] },
+		{ read: span('Stop', 'set.') },
+		{ read: span('Everything', 'computer') },
 		{ skip: at('No', at('computer')), said: ['no', 'account', 'no', 'cloud'], note: 'Skipped “and nowhere else.” Two words matched further on, so it jumped ahead.' },
-		{ read: [at("That's"), at('script.', at("That's"))] },
+		{ read: span("That's", 'script.') },
 	];
 }
 

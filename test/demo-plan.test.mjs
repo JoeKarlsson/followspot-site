@@ -24,6 +24,10 @@ test('a skip needs a second matching word before it jumps, and every word it lan
 	assert.ok(skip[1].to - positions[positions.indexOf(skip[1].to) - 1] > 1, 'the skip jumps over words');
 });
 
+test('every read step reads at least one word, so no step silently plays nothing', () => {
+	for (const s of demoSteps(words).filter((s) => s.read)) assert.ok(s.read[0] <= s.read[1], `read ${s.read} is empty`);
+});
+
 test('a step naming a word that is not in the script fails loudly', () => {
 	assert.throws(() => wordAt(words, 'teleprompter'), /No script word/);
 });
