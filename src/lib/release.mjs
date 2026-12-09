@@ -7,14 +7,10 @@ export const REPO = 'JoeKarlsson/followspot';
 export function pickRelease(release) {
 	const dmg = release.assets?.find((a) => a.name.endsWith('.dmg'));
 	if (!dmg) throw new Error(`Release ${release.tag_name} has no .dmg asset`);
-	// GitHub records every asset's SHA-256; the page prints it so people can check the unsigned app
-	if (!dmg.digest?.startsWith('sha256:')) throw new Error(`${dmg.name} has no SHA-256 digest`);
 	return {
 		version: release.tag_name.replace(/^v/, ''),
 		url: release.html_url,
-		dmgName: dmg.name,
 		dmgUrl: dmg.browser_download_url,
-		sha256: dmg.digest.slice('sha256:'.length),
 		dmgMB: (dmg.size / 1_000_000).toFixed(1),
 	};
 }

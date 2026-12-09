@@ -5,6 +5,7 @@ import { latestRelease } from '../lib/release.mjs';
 
 const repo = 'https://github.com/JoeKarlsson/followspot';
 const release = await latestRelease();
+const meta = `Version ${release.version} · ${release.dmgMB} MB · Apple silicon, macOS 14 or later · `;
 ---
 
 <Base
@@ -16,55 +17,69 @@ const release = await latestRelease();
 	<header>
 		<a class="mark" href="/"><img src="/favicon-32.png" alt="" width="30" height="30" />Followspot</a>
 		<nav aria-label="Main">
-			<a href="#local">Local only</a>
-			<a href="#compare">How it compares</a>
+			<a href="#how">How it works</a>
+			<a href="#compare">Compare</a>
 			<a href={repo}>GitHub</a>
-			<a class="btn" href="#install">Download</a>
+			<a class="btn" href={release.dmgUrl}>Download</a>
 		</nav>
 	</header>
 
 	<main id="main">
 		<section class="hero wrap">
 			<h1><span class="said">The teleprompter that</span> <mark>follows</mark> your voice</h1>
-			<p class="lede">Read your script out loud and the highlight follows you, word by word. It runs entirely on your own computer, and it's free and open source.</p>
+			<p class="lede">Read out loud and the highlight keeps your place. Free, open source, and it runs on your Mac.</p>
 			<div class="actions">
-				<a class="btn" href={release.dmgUrl}>Download now</a>
-				<a class="btn quiet" href="#demo" data-watch>Watch it follow a reader</a>
-				<small>Version {release.version} for Mac, {release.dmgMB} MB, Apple silicon, macOS 14 or later. Also runs in any browser.</small>
+				<a class="btn" href={release.dmgUrl}>Download for Mac</a>
+				<a class="btn quiet" href={repo}>View on GitHub</a>
 			</div>
+			<p class="meta">{meta}<a href="#first-launch">Won't open?</a></p>
 		</section>
 
 		<Demo />
 
-		<section class="reading wrap" id="local">
-			<h2>Local only, and open source</h2>
-			<div class="local">
-				<div>
-					<p><strong>Your voice never leaves your computer.</strong> The page sends audio to a whisper.cpp server bound to 127.0.0.1, and that's the only place it goes. There's no account, no cloud speech service, no analytics and no telemetry, in the app or on this site. Once the model is downloaded, it works on a plane.</p>
-					<p><strong>Every line is open.</strong> Followspot is MIT licensed, so you can read exactly what happens to your microphone, change it, and ship your own.</p>
-					<p><strong>You pick the model.</strong> base.en is 142 MB and fine for clear speech on a laptop. large-v3-turbo is 1.6 GB and catches names and mumbling on a fast Mac.</p>
-				</div>
-				<div>
-					<div class="boundary">
-						<span class="name">Your computer</span>
-						<ol>
-							<li><b>Microphone.</b> The last 3.5 seconds, every quarter second while you talk.</li>
-							<li><b>whisper.cpp on 127.0.0.1.</b> Turns the audio into words.</li>
-							<li><b>The script.</b> Matches those words around your place and moves the highlight.</li>
-						</ol>
-					</div>
-					<p class="outside">Outside it, only two things, and neither carries your voice or your scripts: the one-time model download from Hugging Face, and the Mac app's daily check of GitHub for a new version, which you can turn off in Settings.</p>
-				</div>
+		<section class="reading wrap" id="how">
+			<h2>How it works</h2>
+			<div class="boundary">
+				<span class="name">Your Mac</span>
+				<ol class="steps">
+					<li>
+						<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="6" width="14" height="24" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 24a13 13 0 0 0 26 0M24 37v6M17 43h14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+						<b>You talk</b>
+						<span>It listens to the last few seconds.</span>
+					</li>
+					<li>
+						<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24h3M10 18v12M15 12v24M20 20v8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M26 24h4l-2-2M26 24l2 2" fill="none" class="stroke-said" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M34 16h10M34 24h10M34 32h7" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+						<b>Whisper writes it down</b>
+						<span>whisper.cpp, running on your Mac.</span>
+					</li>
+					<li>
+						<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 14h14M6 24h6M6 34h22" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".45"/><rect x="24" y="17" width="18" height="14" rx="2" class="fill-now"/><path d="M28 24h10" class="stroke-now-ink" stroke-width="3" stroke-linecap="round"/></svg>
+						<b>The highlight moves</b>
+						<span>To the words you just said.</span>
+					</li>
+				</ol>
 			</div>
+			<p class="promises">No account. No cloud. No analytics. Works offline. MIT licensed.</p>
 		</section>
 
 		<section class="reading wrap">
-			<h2>Made for the way you record</h2>
-			<div class="beats">
-				<p class="dir">[On the rig]</p>
-				<p class="say"><strong>Made for beam-splitter glass.</strong> Mirror mode, a movable reading line, a column centered on the lens, and clickers and foot pedals to page through.</p>
-				<p class="dir">[Rewrites]</p>
-				<p class="say"><strong>Scripts are plain Markdown.</strong> Write in your own editor and saves show up within a couple of seconds. <i>[Stage directions like these]</i> are dimmed and never listened for.</p>
+			<h2>Made for recording</h2>
+			<div class="cards">
+				<article>
+					<div class="art mirror" aria-hidden="true"><span>follows your <mark>voice</mark></span></div>
+					<h3>Mirror mode</h3>
+					<p>For beam-splitter glass, with the text centered on the lens.</p>
+				</article>
+				<article>
+					<div class="art md" aria-hidden="true"><span class="h"># Intro</span><span>Hi, I'm Joe.</span><span class="cue">[smile]</span></div>
+					<h3>Plain Markdown</h3>
+					<p>Write in your own editor. <i>[Cues]</i> are never listened for.</p>
+				</article>
+				<article>
+					<div class="art keys" aria-hidden="true"><kbd>PgUp</kbd><kbd>PgDn</kbd><kbd>B</kbd></div>
+					<h3>Clickers and pedals</h3>
+					<p>Page through by hand whenever you want.</p>
+				</article>
 			</div>
 		</section>
 
@@ -75,27 +90,46 @@ const release = await latestRelease();
 					<thead><tr><td></td><th scope="col">Followspot</th><th scope="col">Fixed-speed prompters</th><th scope="col">PromptSmart+</th><th scope="col">Textream</th></tr></thead>
 					<tbody>
 						<tr><th scope="row">Moves with</th><td class="us">Your voice</td><td>A speed you set</td><td>Your voice</td><td>Your voice</td></tr>
-						<tr><th scope="row">Listens where</th><td class="us">Whisper on your computer</td><td>Doesn't listen</td><td>On device</td><td>On device</td></tr>
-						<tr><th scope="row">Speech model</th><td class="us">Any whisper.cpp model</td><td>None</td><td>Built in</td><td><span class="missing">to check</span></td></tr>
-						<tr><th scope="row">Price</th><td class="us">Free</td><td>Free to paid</td><td>$11.99 a month for voice tracking</td><td>Free</td></tr>
+						<tr><th scope="row">Listens where</th><td class="us">On your Mac</td><td>Doesn't listen</td><td>On device</td><td>On device</td></tr>
+						<tr><th scope="row">Price</th><td class="us">Free</td><td>Free to paid</td><td>$11.99 a month</td><td>Free</td></tr>
 						<tr><th scope="row">Source</th><td class="us">Open, MIT</td><td>Mostly closed</td><td>Closed</td><td>Open, MIT</td></tr>
 					</tbody>
 				</table>
 			</div>
-			<p class="note">PromptSmart+ price from its US App Store listing, December 2026.</p>
+			<p class="note">PromptSmart+ price for voice tracking, from its US App Store listing, December 2026.</p>
+		</section>
+
+		<section class="reading wrap" id="faq">
+			<h2>Questions</h2>
+			<div class="faq">
+				<!-- Open from the start: almost everyone who downloads hits this, and "Won't open?" links here -->
+				<details id="first-launch" open>
+					<summary>macOS says it can't open Followspot</summary>
+					<p>The app isn't signed with an Apple Developer ID yet. Open System Settings, then Privacy &amp; Security, and click Open Anyway. You do this once per version.</p>
+				</details>
+				<details>
+					<summary>Does it need the internet?</summary>
+					<p>Once, to download a speech model. After that it works offline. The app also checks GitHub for a new version once a day, which you can turn off in Settings.</p>
+				</details>
+				<details>
+					<summary>Which model should I pick?</summary>
+					<p><code>small.en</code> (466 MB) suits most laptops. <code>large-v3-turbo</code> (1.6 GB) is the most accurate if your Mac keeps up.</p>
+				</details>
+				<details>
+					<summary>Where are my scripts and models?</summary>
+					<p>Scripts are your own Markdown files, wherever you keep them. Models live in <code>~/Library/Application Support/Followspot/models</code>. To uninstall, delete the app and that folder.</p>
+				</details>
+				<details>
+					<summary>Intel Mac or Linux?</summary>
+					<p>Run it in any browser from source. The <a href={`${repo}#readme`}>README</a> has the four commands.</p>
+				</details>
+			</div>
 		</section>
 
 		<section class="reading wrap install" id="install">
-			<h2>Take the stage</h2>
-			<a class="btn" href={release.dmgUrl}>Download now</a>
-			<p class="small">Version {release.version}, {release.dmgMB} MB disk image for Apple silicon Macs on macOS 14 or later. <a href={release.url}>Release notes</a></p>
-			<p><strong>The first time you open it,</strong> macOS will refuse, because the app isn't signed with an Apple Developer ID. Go to System Settings, then Privacy &amp; Security, and click Open Anyway. You only do this once per version. If you'd rather use Terminal: <code>xattr -dr com.apple.quarantine /Applications/Followspot.app</code></p>
-			<p><strong>To check it's the real file,</strong> compare its SHA-256, <code class="hash">{release.sha256}</code>, or confirm it was built by this project's release workflow with <code>gh attestation verify {release.dmgName} -R JoeKarlsson/followspot</code></p>
-			<p><strong>On an Intel Mac or Linux?</strong> Run it in any browser instead:</p>
-			<pre tabindex="0" role="region" aria-label="Commands to install and run Followspot from source"><code>brew install whisper-cpp
-git clone https://github.com/JoeKarlsson/followspot.git && cd followspot
-./followspot download small.en
-./followspot examples/sample.md</code></pre>
+			<h2>Read your own script</h2>
+			<a class="btn" href={release.dmgUrl}>Download for Mac</a>
+			<p class="meta">{meta}<a href="#first-launch">Won't open?</a> · <a href={release.url}>Release notes</a></p>
 		</section>
 	</main>
 

@@ -1,5 +1,5 @@
 // The built homepage on desktop, Pixel and iPhone: no errors, no sideways scroll, no serious axe findings,
-// the metadata a link preview needs, and a demo that plays to the end without flooding screen readers.
+// the metadata a link preview needs, and a demo that plays on its own, loops, and pauses.
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -47,21 +47,31 @@ test.describe('on the desktop project only', () => {
 		});
 	}
 
-	test('the demo plays to the last word and announces only its notes', async ({ page }) => {
+	test('the demo plays on its own to the last word, starts over, and pauses, without changing height', async ({ page }) => {
 		test.setTimeout(90_000);
 		const errors = watchErrors(page);
+		// The narrowest phone wraps the readout the most, so it's where the frame would grow
+		await page.setViewportSize({ width: 320, height: 700 });
 		await page.goto('/');
-		await page.getByRole('link', { name: 'Watch it follow a reader' }).click();
-		const announced = new Set<string>();
-		const announce = page.locator('[data-announce]');
+		const heights = new Set<number>();
 		await expect(async () => {
-			announced.add((await announce.textContent()) ?? '');
-			await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible({ timeout: 300 });
-		}).toPass({ timeout: 60_000, intervals: [250] });
-		await expect(page.locator('.w.now')).toHaveText('script.');
-		announced.delete('');
-		expect(announced.size).toBeGreaterThan(2);
-		expect(announced.size).toBeLessThan(10);
+			heights.add(await page.locator('.frame').evaluate((f) => f.getBoundingClientRect().height));
+			await expect(page.locator('.w').last()).toHaveClass(/\bnow\b/, { timeout: 200 });
+		}).toPass({ timeout: 60_000, intervals: [200] });
+		expect([...heights]).toHaveLength(1);
+		// Starting over: the highlight comes back to the first sentence
+		await expect.poll(() => page.locator('.w.read').count(), { timeout: 6_000 }).toBeLessThan(10);
+		await page.getByRole('button', { name: 'Pause' }).click();
+		const held = await page.locator('.w.now').textContent();
+		await page.waitForTimeout(1_000);
+		await expect(page.locator('.w.now')).toHaveText(held!);
 		expect(errors).toEqual([]);
+	});
+
+	test('waits for Play when the system asks for less motion', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.goto('/');
+		await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
+		await expect(page.locator('.w.now')).toHaveCount(0);
 	});
 });
