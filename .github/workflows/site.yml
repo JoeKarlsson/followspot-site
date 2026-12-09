@@ -1,0 +1,59 @@
+name: Site
+
+# Builds the site and runs the unit and browser tests on every change.
+# A change to only the decisions log skips it: that file isn't part of the built site.
+on:
+  push:
+    branches: [main]
+    paths-ignore: [DECISIONS.md]
+  pull_request:
+    paths-ignore: [DECISIONS.md]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # Playwright's image ships its browsers and their system libraries. Keep the tag in step with @playwright/test.
+    container: mcr.microsoft.com/playwright:v1.65.2-resolute
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+
+      # The lockfile is written by npm 12; Node 22's bundled npm 10 reads it differently
+      - name: Use npm 12
+        run: npm install -g npm@12.2.3 # zizmor: ignore[adhoc-packages] exact version
+
+      - run: npm ci
+
+      - name: Audit what ships
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Browser and accessibility tests (desktop, Pixel, iPhone)
+        run: npm run e2e
+
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: e2e-results
+          path: test-results
+          retention-days: 7

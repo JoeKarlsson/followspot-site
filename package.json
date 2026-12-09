@@ -1,0 +1,26 @@
+{
+	"name": "followspot-site",
+	"private": true,
+	"type": "module",
+	"description": "The landing page for Followspot, the open source teleprompter that follows your voice.",
+	"engines": {
+		"node": ">=22.23.4",
+		"npm": ">=12.2.1"
+	},
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro build",
+		"preview": "astro preview",
+		"test": "node --test test/*.test.mjs",
+		"e2e": "playwright test",
+		"card": "node scripts/render-card.mjs"
+	},
+	"dependencies": {
+		"astro": "7.4.14"
+	},
+	"devDependencies": {
+		"@axe-core/playwright": "4.14.1",
+		"@playwright/test": "1.65.2"
+	},
+	"packageManager": "npm@12.2.3"
+}

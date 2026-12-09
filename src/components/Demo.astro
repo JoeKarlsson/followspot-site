@@ -1,0 +1,132 @@
+---
+import { PARAGRAPHS } from '../lib/demo-plan.mjs';
+---
+
+<section class="demo wrap" id="demo" aria-labelledby="demo-title">
+	<h2 id="demo-title" class="visually-hidden">Demo</h2>
+	<div class="prompter">
+		<div class="hud" aria-hidden="true"><span class="dot" data-dot></span><span data-status>Paused</span></div>
+		<div class="line" aria-hidden="true"></div>
+		<div class="col">
+			<div class="script" data-script>
+				{PARAGRAPHS.map((p) => p.cue
+					? <p class="cue">{p.cue}</p>
+					: <p>{p.text.split(' ').map((t, i, all) => <><span class="w">{t}</span>{i < all.length - 1 ? ' ' : ''}</>)}</p>)}
+			</div>
+		</div>
+	</div>
+	<div class="under">
+		<div class="controls">
+			<button class="btn" type="button" data-play>Play</button>
+			<button class="btn quiet" type="button" data-restart>Start over</button>
+		</div>
+		<p class="match" data-match><span class="label">Press Play to watch it follow a pretend reader. You'll see what Whisper heard and how it lines that up with the script.</span></p>
+		<p class="visually-hidden" aria-live="polite" data-announce></p>
+		<p class="caption">A scripted replay of how tracking behaves. It doesn't use your microphone. Download the app to try it with your own voice.</p>
+	</div>
+</section>
+
+<style>
+	/* The real prompter's look (followspot DESIGN.md): system font, yellow now-word, grey read words, amber cues */
+	.demo { padding-block: 24px 0; }
+	.prompter { position: relative; background: #000; border-radius: 12px; height: clamp(360px, 52vh, 500px); overflow: hidden; }
+	.hud { position: absolute; top: 14px; left: 14px; z-index: 2; display: flex; align-items: center; gap: 8px; background: #141414; color: #ddd; border-radius: 8px; padding: 8px 12px; font: 13px/1.4 var(--prompter-font); }
+	.dot { width: 9px; height: 9px; border-radius: 50%; background: #555; flex: none; }
+	.dot:global(.on) { background: #3ddc84; }
+	.line { position: absolute; left: 0; right: 0; top: 38%; height: 2px; background: #4d4321; z-index: 1; }
+	.col { position: absolute; left: 50%; width: min(760px, 84%); transform: translateX(-50%); top: 0; }
+	.script { font: 600 clamp(22px, 3.1vw, 40px)/1.35 var(--prompter-font); color: #f5f5f5; transition: transform 380ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+	.script p { margin: 0 0 0.9em; }
+	.script .cue { color: var(--cue); font-style: italic; font-weight: 400; font-size: 0.42em; margin-bottom: 0.5em; }
+	.script :global(.w.read) { color: #6b6b6b; }
+	.script :global(.w.now) { color: var(--now); }
+	.under { display: grid; grid-template-columns: auto 1fr; gap: 18px 28px; align-items: start; margin-top: 20px; }
+	.controls { display: flex; gap: 12px; }
+	.match { font-size: 17px; margin: 0; min-height: 3.2em; }
+	.match :global(.label), .match :global(.heard) { color: var(--muted); }
+	.match :global(.heard) { font-style: italic; }
+	.match :global(.hit) { color: var(--now); font-weight: 600; }
+	.caption { grid-column: 1 / -1; font-size: 15px; color: var(--muted); margin: 0; }
+	@media (max-width: 820px) {
+		.under { grid-template-columns: 1fr; }
+		/* Room for the longest readout, so the caption below never jumps while it plays */
+		.match { min-height: 10em; }
+	}
+	@media (prefers-reduced-motion: reduce) { .script { transition: none; } }
+</style>
+
+<script>
+	import { PARAGRAPHS, buildPlan, demoSteps, scriptWords } from '../lib/demo-plan.mjs';
+
+	const MS_PER_WORD = 330;
+	const root = document.getElementById('demo')!;
+	const $ = (name: string) => root.querySelector<HTMLElement>(`[data-${name}]`)!;
+	const scriptEl = $('script'), dot = $('dot'), statusEl = $('status'), match = $('match'), announce = $('announce');
+	const play = $('play'), restart = $('restart');
+	const spans = [...scriptEl.querySelectorAll<HTMLElement>('.w')];
+	const words = scriptWords(PARAGRAPHS);
+	const plan = buildPlan(words, demoSteps(words), MS_PER_WORD);
+
+	let cursor = -1, heard: string[] = [], hits = new Set<number>(), step = 0, timer = 0, running = false, lastNote: string | undefined;
+
+	function render() {
+		spans.forEach((w, i) => { w.classList.toggle('read', i < cursor); w.classList.toggle('now', i === cursor); });
+		// Keep the current line just above the reading line, the way the app scrolls
+		const target = spans[Math.max(cursor, 0)];
+		const lineY = scriptEl.closest<HTMLElement>('.prompter')!.clientHeight * 0.38;
+		scriptEl.style.transform = `translateY(${lineY - (target.offsetTop + target.offsetHeight + 4)}px)`;
+	}
+
+	function explain(note?: string) {
+		// Screen readers hear each explanation once, not every word as it arrives
+		if (note && note !== lastNote) announce.textContent = note;
+		lastNote = note;
+		const last = heard.slice(-9), first = heard.length - last.length;
+		const label = Object.assign(document.createElement('span'), { className: 'label', textContent: 'Whisper heard (matches in yellow): ' });
+		const said = Object.assign(document.createElement('span'), { className: 'heard' });
+		last.forEach((t, i) => said.append(hits.has(first + i) ? Object.assign(document.createElement('span'), { className: 'hit', textContent: t }) : t, ' '));
+		match.replaceChildren(label, said, document.createElement('br'), note ?? 'Every word it hears that matches the script around your place moves the highlight.');
+	}
+
+	function tick() {
+		if (step >= plan.length) { stop('Done'); play.textContent = 'Play again'; announce.textContent = 'Done.'; return; }
+		const t = plan[step++];
+		statusEl.textContent = t.quiet ? 'Listening, quiet' : 'Listening';
+		if (!t.quiet) {
+			heard.push(t.say);
+			if (t.hit) hits.add(heard.length - 1);
+			if (t.to !== undefined) cursor = t.to;
+		}
+		render();
+		explain(t.note);
+		timer = window.setTimeout(tick, MS_PER_WORD);
+	}
+
+	function start() {
+		if (step >= plan.length) reset();
+		running = true;
+		dot.classList.add('on');
+		play.textContent = 'Pause';
+		tick();
+	}
+
+	function stop(label = 'Paused') {
+		running = false;
+		clearTimeout(timer);
+		dot.classList.remove('on');
+		statusEl.textContent = label;
+		play.textContent = 'Play';
+	}
+
+	function reset() {
+		stop();
+		cursor = -1; heard = []; hits = new Set(); step = 0; lastNote = undefined;
+		render();
+	}
+
+	play.addEventListener('click', () => (running ? stop() : start()));
+	restart.addEventListener('click', () => { reset(); start(); });
+	document.querySelector('[data-watch]')?.addEventListener('click', () => { if (!running) { reset(); start(); } });
+	addEventListener('resize', render);
+	document.fonts.ready.then(render);
+</script>

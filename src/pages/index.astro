@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import Demo from '../components/Demo.astro';
+
+const repo = 'https://github.com/JoeKarlsson/followspot';
+const download = `${repo}/releases/latest`;
+---
+
+<Base
+	title="Followspot: the teleprompter that follows your voice"
+	description="Read your script out loud and the highlight follows you, word by word. Followspot runs a Whisper model on your own computer, and it's free and open source."
+>
+	<header>
+		<a class="mark" href="/"><img src="/favicon-32.png" alt="" width="30" height="30" />Followspot</a>
+		<nav aria-label="Main">
+			<a href="#local">Local only</a>
+			<a href="#compare">How it compares</a>
+			<a href={repo}>GitHub</a>
+			<a class="btn" href="#install">Download</a>
+		</nav>
+	</header>
+
+	<main>
+		<section class="hero wrap">
+			<h1><span class="said">The teleprompter that</span> <mark>follows</mark> your voice</h1>
+			<p class="lede">Read your script out loud and the highlight follows you, word by word. It runs entirely on your own computer, and it's free and open source.</p>
+			<div class="actions">
+				<a class="btn" href={download}>Download for Mac</a>
+				<a class="btn quiet" href="#demo" data-watch>Watch it follow a reader</a>
+				<small>Version 0.2.0, Apple silicon, macOS 14 or later. Also runs in any browser.</small>
+			</div>
+		</section>
+
+		<Demo />
+
+		<section class="reading wrap" id="local">
+			<h2>Local only, and open source</h2>
+			<div class="local">
+				<div>
+					<p><strong>Your voice never leaves your computer.</strong> The page sends audio to a whisper.cpp server bound to 127.0.0.1, and that's the only place it goes. There's no account, no cloud speech service, and it works on a plane.</p>
+					<p><strong>Every line is open.</strong> Followspot is MIT licensed, so you can read exactly what happens to your microphone, change it, and ship your own.</p>
+					<p><strong>You pick the model.</strong> base.en is 142 MB and fine for clear speech on a laptop. large-v3-turbo is 1.6 GB and catches names and mumbling on a fast Mac.</p>
+				</div>
+				<div>
+					<div class="boundary">
+						<span class="name">Your computer</span>
+						<ol>
+							<li><b>Microphone.</b> The last 3.5 seconds, every quarter second while you talk.</li>
+							<li><b>whisper.cpp on 127.0.0.1.</b> Turns the audio into words.</li>
+							<li><b>The script.</b> Matches those words around your place and moves the highlight.</li>
+						</ol>
+					</div>
+					<p class="outside">The internet: not used.</p>
+				</div>
+			</div>
+		</section>
+
+		<section class="reading wrap">
+			<h2>Made for the way you record</h2>
+			<div class="beats">
+				<p class="dir">[On the rig]</p>
+				<p class="say"><strong>Made for beam-splitter glass.</strong> Mirror mode, a movable reading line, a column centered on the lens, and clickers and foot pedals to page through.</p>
+				<p class="dir">[Rewrites]</p>
+				<p class="say"><strong>Scripts are plain Markdown.</strong> Write in your own editor and saves show up within a couple of seconds. <i>[Stage directions like these]</i> are dimmed and never listened for.</p>
+			</div>
+		</section>
+
+		<section class="reading wrap" id="compare">
+			<h2>How it compares</h2>
+			<div class="tablewrap" tabindex="0" role="region" aria-label="Comparison table, scrolls sideways on small screens">
+				<table>
+					<thead><tr><td></td><th scope="col">Followspot</th><th scope="col">Fixed-speed prompters</th><th scope="col">PromptSmart+</th><th scope="col">Textream</th></tr></thead>
+					<tbody>
+						<tr><th scope="row">Moves with</th><td class="us">Your voice</td><td>A speed you set</td><td>Your voice</td><td>Your voice</td></tr>
+						<tr><th scope="row">Listens where</th><td class="us">Whisper on your computer</td><td>Doesn't listen</td><td>On device</td><td>On device</td></tr>
+						<tr><th scope="row">Speech model</th><td class="us">Any whisper.cpp model</td><td>None</td><td>Built in</td><td><span class="missing">to check</span></td></tr>
+						<tr><th scope="row">Price</th><td class="us">Free</td><td>Free to paid</td><td>$11.99 a month for voice tracking</td><td>Free</td></tr>
+						<tr><th scope="row">Source</th><td class="us">Open, MIT</td><td>Mostly closed</td><td>Closed</td><td>Open, MIT</td></tr>
+					</tbody>
+				</table>
+			</div>
+			<p class="note">PromptSmart+ price from its US App Store listing, December 2026.</p>
+		</section>
+
+		<section class="reading wrap install" id="install">
+			<h2>Take the stage</h2>
+			<a class="btn" href={download}>Download for Mac</a>
+			<p>Or run it in any browser on macOS or Linux:</p>
+			<pre tabindex="0" aria-label="Commands to install and run Followspot from source"><code>brew install whisper-cpp
+git clone https://github.com/JoeKarlsson/followspot.git && cd followspot
+./followspot download small.en
+./followspot examples/sample.md</code></pre>
+		</section>
+	</main>
+
+	<footer class="wrap">
+		<hr />
+		<p class="rule-note">Anything after the second rule is ignored, like a shot list.</p>
+		<div class="cols">
+			<div><h2>Followspot</h2><p>Made by <a href="https://www.joekarlsson.com/">Joe Karlsson</a> on top of <a href="https://github.com/ggml-org/whisper.cpp">whisper.cpp</a>.</p></div>
+			<div><h2>Get it</h2><ul><li><a href={`${repo}/releases`}>Releases</a></li><li><a href={`${repo}/blob/main/CHANGELOG.md`}>Changelog</a></li></ul></div>
+			<div><h2>Project</h2><ul><li><a href={repo}>Source</a></li><li><a href="https://www.joekarlsson.com/blog/followspot-local-whisper-teleprompter/">Why I built it</a></li><li><a href={`${repo}/blob/main/CONTRIBUTING.md`}>Contributing</a></li><li><a href={`${repo}/blob/main/SECURITY.md`}>Security</a></li></ul></div>
+			<div><h2>License</h2><ul><li><a href={`${repo}/blob/main/LICENSE`}>MIT</a></li></ul></div>
+		</div>
+	</footer>
+</Base>
