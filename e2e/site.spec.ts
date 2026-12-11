@@ -123,33 +123,37 @@ test.describe('on the desktop project only', () => {
 	}
 
 	test('the demo plays on its own to the last word, starts over, and pauses, without changing height', async ({ page }) => {
-		test.setTimeout(90_000);
 		const errors = watchErrors(page);
 		// The narrowest phone wraps the readout the most, so it's where the frame would grow
 		await page.setViewportSize({ width: 320, height: 700 });
+		await page.clock.install();
 		await page.goto('/');
 		const heights = new Set<number>();
-		await expect(async () => {
+		// One word at a time on the fake clock (the demo reads a word every 330 ms), measuring the frame at each
+		const lastWordIsNow = () => page.locator('.w').last().evaluate((w) => w.classList.contains('now'));
+		while (!(await lastWordIsNow())) {
 			heights.add(await page.locator('.frame').evaluate((f) => f.getBoundingClientRect().height));
-			await expect(page.locator('.w').last()).toHaveClass(/\bnow\b/, { timeout: 200 });
-		}).toPass({ timeout: 60_000, intervals: [200] });
+			await page.clock.runFor(330);
+		}
 		expect([...heights]).toHaveLength(1);
-		// Starting over: the highlight comes back to the first sentence
-		await expect.poll(() => page.locator('.w.read').count(), { timeout: 6_000 }).toBeLessThan(10);
+		// Starting over: after the last word and the 2.5 s hold, the highlight comes back to the first sentence
+		await page.clock.runFor(330 + 2_500);
+		await expect.poll(() => page.locator('.w.read').count()).toBeLessThan(10);
 		await page.getByRole('button', { name: 'Pause' }).click();
 		const held = await page.locator('.w.now').textContent();
-		await page.waitForTimeout(1_000);
+		await page.clock.runFor(1_000);
 		await expect(page.locator('.w.now')).toHaveText(held!);
 		expect(errors).toEqual([]);
 	});
 
 	test('holds a still mid-script frame and waits for Play when the system asks for less motion', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.clock.install();
 		await page.goto('/');
 		await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
 		await expect(page.locator('.w.now')).toHaveText('word,');
 		await expect(page.locator('[data-why]')).toHaveText('Not in the script, so it waits.');
-		await page.waitForTimeout(1_000);
+		await page.clock.runFor(1_000);
 		await expect(page.locator('.w.now')).toHaveText('word,');
 	});
 });
