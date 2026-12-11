@@ -1,0 +1,2 @@
+# Checked by hand 2026-12-11: the IndexNow key, public by design (the site serves it at /<key>.txt)
+120a869c946aff24dbf68b2bf150a73692999343:.github/workflows/site.yml:generic-api-key:96
